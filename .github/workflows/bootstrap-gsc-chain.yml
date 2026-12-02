@@ -76,14 +76,12 @@ jobs:
         working-directory: chain/real
         run: |
           mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
-          "$RUNNER_TEMP/reald" testnet --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
-          GENESIS="$(find "$RUNNER_TEMP/gsc-local-testnet" -name genesis.json -print -quit)"
-          test -n "$GENESIS"
-          NODE_HOME="$(dirname "$(dirname "$GENESIS")")"
-          echo "Generated genesis: $GENESIS"
+          "$RUNNER_TEMP/reald" multi-node --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
+          NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
           echo "Node home: $NODE_HOME"
           test -f "$NODE_HOME/config/config.toml"
           test -f "$NODE_HOME/config/genesis.json"
+          test -f "$NODE_HOME/config/priv_validator_key.json"
           "$RUNNER_TEMP/reald" start --help >/dev/null
 
       - name: Preserve generated source for diagnosis
