@@ -36,8 +36,6 @@ const _ = proto.GoGoProtoPackageIsVersion3 // please upgrade the proto package
 type MsgUpdateParams struct {
 	// authority is the address that controls the module (defaults to x/gov unless overwritten).
 	Authority string `protobuf:"bytes,1,opt,name=authority,proto3" json:"authority,omitempty"`
-	// params defines the module parameters to update.
-	//
 	// NOTE: All parameters must be supplied.
 	Params Params `protobuf:"bytes,2,opt,name=params,proto3" json:"params"`
 }
@@ -127,39 +125,155 @@ func (m *MsgUpdateParamsResponse) XXX_DiscardUnknown() {
 
 var xxx_messageInfo_MsgUpdateParamsResponse proto.InternalMessageInfo
 
+// MsgAttestCredential defines the MsgAttestCredential message.
+type MsgAttestCredential struct {
+	Creator       string `protobuf:"bytes,1,opt,name=creator,proto3" json:"creator,omitempty"`
+	CredentialRef string `protobuf:"bytes,2,opt,name=credential_ref,json=credentialRef,proto3" json:"credential_ref,omitempty"`
+	IssuerId      string `protobuf:"bytes,3,opt,name=issuer_id,json=issuerId,proto3" json:"issuer_id,omitempty"`
+	EvidenceHash  string `protobuf:"bytes,4,opt,name=evidence_hash,json=evidenceHash,proto3" json:"evidence_hash,omitempty"`
+}
+
+func (m *MsgAttestCredential) Reset()         { *m = MsgAttestCredential{} }
+func (m *MsgAttestCredential) String() string { return proto.CompactTextString(m) }
+func (*MsgAttestCredential) ProtoMessage()    {}
+func (*MsgAttestCredential) Descriptor() ([]byte, []int) {
+	return fileDescriptor_fc646a8fa048bf7c, []int{2}
+}
+func (m *MsgAttestCredential) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgAttestCredential) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgAttestCredential.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgAttestCredential) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgAttestCredential.Merge(m, src)
+}
+func (m *MsgAttestCredential) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgAttestCredential) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgAttestCredential.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgAttestCredential proto.InternalMessageInfo
+
+func (m *MsgAttestCredential) GetCreator() string {
+	if m != nil {
+		return m.Creator
+	}
+	return ""
+}
+
+func (m *MsgAttestCredential) GetCredentialRef() string {
+	if m != nil {
+		return m.CredentialRef
+	}
+	return ""
+}
+
+func (m *MsgAttestCredential) GetIssuerId() string {
+	if m != nil {
+		return m.IssuerId
+	}
+	return ""
+}
+
+func (m *MsgAttestCredential) GetEvidenceHash() string {
+	if m != nil {
+		return m.EvidenceHash
+	}
+	return ""
+}
+
+// MsgAttestCredentialResponse defines the MsgAttestCredentialResponse message.
+type MsgAttestCredentialResponse struct {
+}
+
+func (m *MsgAttestCredentialResponse) Reset()         { *m = MsgAttestCredentialResponse{} }
+func (m *MsgAttestCredentialResponse) String() string { return proto.CompactTextString(m) }
+func (*MsgAttestCredentialResponse) ProtoMessage()    {}
+func (*MsgAttestCredentialResponse) Descriptor() ([]byte, []int) {
+	return fileDescriptor_fc646a8fa048bf7c, []int{3}
+}
+func (m *MsgAttestCredentialResponse) XXX_Unmarshal(b []byte) error {
+	return m.Unmarshal(b)
+}
+func (m *MsgAttestCredentialResponse) XXX_Marshal(b []byte, deterministic bool) ([]byte, error) {
+	if deterministic {
+		return xxx_messageInfo_MsgAttestCredentialResponse.Marshal(b, m, deterministic)
+	} else {
+		b = b[:cap(b)]
+		n, err := m.MarshalToSizedBuffer(b)
+		if err != nil {
+			return nil, err
+		}
+		return b[:n], nil
+	}
+}
+func (m *MsgAttestCredentialResponse) XXX_Merge(src proto.Message) {
+	xxx_messageInfo_MsgAttestCredentialResponse.Merge(m, src)
+}
+func (m *MsgAttestCredentialResponse) XXX_Size() int {
+	return m.Size()
+}
+func (m *MsgAttestCredentialResponse) XXX_DiscardUnknown() {
+	xxx_messageInfo_MsgAttestCredentialResponse.DiscardUnknown(m)
+}
+
+var xxx_messageInfo_MsgAttestCredentialResponse proto.InternalMessageInfo
+
 func init() {
 	proto.RegisterType((*MsgUpdateParams)(nil), "real.credential.v1.MsgUpdateParams")
 	proto.RegisterType((*MsgUpdateParamsResponse)(nil), "real.credential.v1.MsgUpdateParamsResponse")
+	proto.RegisterType((*MsgAttestCredential)(nil), "real.credential.v1.MsgAttestCredential")
+	proto.RegisterType((*MsgAttestCredentialResponse)(nil), "real.credential.v1.MsgAttestCredentialResponse")
 }
 
 func init() { proto.RegisterFile("real/credential/v1/tx.proto", fileDescriptor_fc646a8fa048bf7c) }
 
 var fileDescriptor_fc646a8fa048bf7c = []byte{
-	// 380 bytes of a gzipped FileDescriptorProto
-	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x8c, 0x51, 0xbf, 0x4b, 0xfb, 0x40,
-	0x14, 0xcf, 0x7d, 0xbf, 0x58, 0x68, 0x14, 0xc4, 0x50, 0x68, 0x1b, 0x21, 0xad, 0x75, 0x29, 0x95,
-	0xe4, 0x68, 0x15, 0x07, 0xc1, 0xc1, 0xee, 0x05, 0x89, 0xb8, 0xb8, 0xe8, 0x35, 0x39, 0x2e, 0x07,
-	0x49, 0x2e, 0xdc, 0x5d, 0x4a, 0xbb, 0x89, 0xa3, 0x93, 0x7f, 0x86, 0x63, 0x07, 0x67, 0xe7, 0x8e,
-	0xc5, 0xc9, 0x49, 0xa4, 0x1d, 0xfa, 0x6f, 0x48, 0x7e, 0x48, 0xb5, 0xed, 0xe0, 0xf2, 0xb8, 0xf7,
-	0x3e, 0xef, 0xbd, 0xcf, 0xe7, 0x73, 0x4f, 0xdd, 0xe7, 0x18, 0xf9, 0xd0, 0xe1, 0xd8, 0xc5, 0xa1,
-	0xa4, 0xc8, 0x87, 0x83, 0x36, 0x94, 0x43, 0x2b, 0xe2, 0x4c, 0x32, 0x4d, 0x4b, 0x40, 0x6b, 0x09,
-	0x5a, 0x83, 0xb6, 0xbe, 0x87, 0x02, 0x1a, 0x32, 0x98, 0xc6, 0xac, 0x4d, 0x2f, 0x3b, 0x4c, 0x04,
-	0x4c, 0xc0, 0x40, 0x90, 0x64, 0x3c, 0x10, 0x24, 0x07, 0xaa, 0x19, 0x70, 0x9b, 0x66, 0x30, 0x4b,
-	0x72, 0xa8, 0x44, 0x18, 0x61, 0x59, 0x3d, 0x79, 0xe5, 0xd5, 0xda, 0x06, 0x35, 0x11, 0xe2, 0x28,
-	0xc8, 0xc7, 0x1a, 0xaf, 0x40, 0xdd, 0xed, 0x09, 0x72, 0x1d, 0xb9, 0x48, 0xe2, 0xcb, 0x14, 0xd1,
-	0x4e, 0xd5, 0x22, 0x8a, 0xa5, 0xc7, 0x38, 0x95, 0xa3, 0x0a, 0xa8, 0x83, 0x66, 0xb1, 0x5b, 0x79,
-	0x7b, 0x31, 0x4b, 0x39, 0xdf, 0x85, 0xeb, 0x72, 0x2c, 0xc4, 0x95, 0xe4, 0x34, 0x24, 0xf6, 0xb2,
-	0x55, 0x3b, 0x57, 0x0b, 0xd9, 0xee, 0xca, 0xbf, 0x3a, 0x68, 0x6e, 0x77, 0x74, 0x6b, 0xdd, 0xae,
-	0x95, 0x71, 0x74, 0x8b, 0x93, 0x8f, 0x9a, 0xf2, 0xbc, 0x18, 0xb7, 0x80, 0x9d, 0x0f, 0x9d, 0x9d,
-	0x3c, 0x2c, 0xc6, 0xad, 0xe5, 0xba, 0xc7, 0xc5, 0xb8, 0x75, 0x90, 0xca, 0x1f, 0xfe, 0x34, 0xb0,
-	0x22, 0xb6, 0x51, 0x55, 0xcb, 0x2b, 0x25, 0x1b, 0x8b, 0x88, 0x85, 0x02, 0x77, 0x42, 0xf5, 0x7f,
-	0x4f, 0x10, 0xed, 0x4e, 0xdd, 0xf9, 0x65, 0xef, 0x70, 0x93, 0xac, 0x95, 0x1d, 0xfa, 0xd1, 0x1f,
-	0x9a, 0xbe, 0x89, 0xf4, 0xad, 0xfb, 0xc4, 0x48, 0xd7, 0x9f, 0xcc, 0x0c, 0x30, 0x9d, 0x19, 0xe0,
-	0x73, 0x66, 0x80, 0xa7, 0xb9, 0xa1, 0x4c, 0xe7, 0x86, 0xf2, 0x3e, 0x37, 0x94, 0x1b, 0x9b, 0x50,
-	0xe9, 0xc5, 0x7d, 0xcb, 0x61, 0x41, 0x7a, 0xe8, 0x38, 0x88, 0x5d, 0x24, 0x04, 0xe5, 0x1d, 0xd3,
-	0xe5, 0x8c, 0xba, 0x90, 0xf8, 0xac, 0x8f, 0x7c, 0x53, 0x38, 0x1e, 0xf3, 0x11, 0x37, 0x1d, 0x0f,
-	0xd1, 0x10, 0x66, 0x71, 0xfd, 0x0b, 0xe4, 0x28, 0xc2, 0xa2, 0x5f, 0x48, 0x0f, 0x78, 0xfc, 0x15,
-	0x00, 0x00, 0xff, 0xff, 0x47, 0xb2, 0x1e, 0x14, 0x71, 0x02, 0x00, 0x00,
+	// 507 bytes of a gzipped FileDescriptorProto
+	0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0xff, 0x8c, 0x53, 0x3f, 0x6f, 0x13, 0x3f,
+	0x18, 0x8e, 0x7f, 0xfd, 0x51, 0x88, 0x49, 0xf9, 0x63, 0x2a, 0x35, 0xbd, 0x88, 0x6b, 0x49, 0x85,
+	0xa8, 0x82, 0x72, 0xa7, 0x06, 0xc4, 0x50, 0x89, 0xa1, 0x61, 0x81, 0x21, 0x12, 0x3a, 0xc4, 0xc2,
+	0x12, 0x9c, 0xb3, 0xeb, 0xb3, 0x74, 0x77, 0x8e, 0xfc, 0x3a, 0x51, 0xbb, 0x21, 0x46, 0x26, 0x3e,
+	0x06, 0x63, 0x06, 0x66, 0xc4, 0xd8, 0xb1, 0x62, 0x62, 0x40, 0x08, 0x25, 0x43, 0xbe, 0x06, 0xba,
+	0x7f, 0x1c, 0x24, 0x41, 0x74, 0xb1, 0xce, 0xcf, 0xf3, 0xf8, 0x7d, 0xde, 0xe7, 0x3d, 0x1b, 0x37,
+	0x34, 0xa7, 0xa1, 0xeb, 0x6b, 0xce, 0x78, 0x6c, 0x24, 0x0d, 0xdd, 0xf1, 0x81, 0x6b, 0x4e, 0x9c,
+	0xa1, 0x56, 0x46, 0x11, 0x92, 0x90, 0x4e, 0x49, 0x3a, 0xe3, 0x03, 0xeb, 0x26, 0x8d, 0x64, 0xac,
+	0xdc, 0x74, 0xcd, 0x64, 0xd6, 0x96, 0xaf, 0x20, 0x52, 0xe0, 0x46, 0x20, 0x92, 0xe3, 0x11, 0x88,
+	0x9c, 0xd8, 0xce, 0x88, 0x7e, 0xba, 0x73, 0xb3, 0x4d, 0x4e, 0x6d, 0x0a, 0x25, 0x54, 0x86, 0x27,
+	0x5f, 0x39, 0xba, 0xb3, 0xa2, 0x9b, 0x21, 0xd5, 0x34, 0xca, 0x8f, 0x35, 0x3f, 0x21, 0x7c, 0xbd,
+	0x07, 0xe2, 0xe5, 0x90, 0x51, 0xc3, 0x9f, 0xa7, 0x0c, 0x79, 0x84, 0xab, 0x74, 0x64, 0x02, 0xa5,
+	0xa5, 0x39, 0xad, 0xa3, 0x5d, 0xb4, 0x5f, 0xed, 0xd6, 0xbf, 0x7c, 0x6c, 0x6f, 0xe6, 0x7e, 0x47,
+	0x8c, 0x69, 0x0e, 0xf0, 0xc2, 0x68, 0x19, 0x0b, 0xaf, 0x94, 0x92, 0xc7, 0x78, 0x3d, 0xab, 0x5d,
+	0xff, 0x6f, 0x17, 0xed, 0x5f, 0xed, 0x58, 0xce, 0x72, 0x5c, 0x27, 0xf3, 0xe8, 0x56, 0xcf, 0xbe,
+	0xef, 0x54, 0x3e, 0xcc, 0x27, 0x2d, 0xe4, 0xe5, 0x87, 0x0e, 0x1f, 0xbe, 0x9d, 0x4f, 0x5a, 0x65,
+	0xb9, 0x77, 0xf3, 0x49, 0xeb, 0x4e, 0xda, 0xfe, 0xc9, 0xef, 0x01, 0x16, 0x9a, 0x6d, 0x6e, 0xe3,
+	0xad, 0x05, 0xc8, 0xe3, 0x30, 0x54, 0x31, 0xf0, 0xe6, 0x67, 0x84, 0x6f, 0xf5, 0x40, 0x1c, 0x19,
+	0xc3, 0xc1, 0x3c, 0xf9, 0x55, 0x82, 0x74, 0xf0, 0x65, 0x5f, 0x73, 0x6a, 0x94, 0xfe, 0x67, 0xba,
+	0x42, 0x48, 0xee, 0xe2, 0x6b, 0x65, 0x13, 0x7d, 0xcd, 0x8f, 0xd3, 0x8c, 0x55, 0x6f, 0xa3, 0x44,
+	0x3d, 0x7e, 0x4c, 0x1a, 0xb8, 0x2a, 0x01, 0x46, 0x5c, 0xf7, 0x25, 0xab, 0xaf, 0xa5, 0x8a, 0x2b,
+	0x19, 0xf0, 0x8c, 0x91, 0x3d, 0xbc, 0xc1, 0xc7, 0x92, 0xf1, 0xd8, 0xe7, 0xfd, 0x80, 0x42, 0x50,
+	0xff, 0x3f, 0x15, 0xd4, 0x0a, 0xf0, 0x29, 0x85, 0xe0, 0xb0, 0x96, 0x4c, 0xa1, 0xb0, 0x6d, 0xde,
+	0xc6, 0x8d, 0x15, 0x09, 0x8a, 0x84, 0x9d, 0x6f, 0x08, 0xaf, 0xf5, 0x40, 0x90, 0xd7, 0xb8, 0xf6,
+	0xc7, 0x1f, 0xdc, 0x5b, 0x35, 0xf9, 0x85, 0x31, 0x59, 0xf7, 0x2f, 0x20, 0x2a, 0x9c, 0x48, 0x88,
+	0x6f, 0x2c, 0xcd, 0xf1, 0xde, 0x5f, 0x0a, 0x2c, 0x0a, 0x2d, 0xf7, 0x82, 0xc2, 0xc2, 0xcd, 0xba,
+	0xf4, 0x26, 0xb9, 0x19, 0xdd, 0xf0, 0x6c, 0x6a, 0xa3, 0xf3, 0xa9, 0x8d, 0x7e, 0x4c, 0x6d, 0xf4,
+	0x7e, 0x66, 0x57, 0xce, 0x67, 0x76, 0xe5, 0xeb, 0xcc, 0xae, 0xbc, 0xf2, 0x84, 0x34, 0xc1, 0x68,
+	0xe0, 0xf8, 0x2a, 0x4a, 0x5f, 0xce, 0x28, 0x1a, 0x31, 0x0a, 0x20, 0x75, 0xa7, 0xcd, 0xb4, 0x92,
+	0xcc, 0x15, 0xa1, 0x1a, 0xd0, 0xb0, 0x0d, 0x7e, 0xa0, 0x42, 0xaa, 0xdb, 0x7e, 0x40, 0x65, 0xec,
+	0x66, 0xeb, 0xf2, 0x9d, 0x32, 0xa7, 0x43, 0x0e, 0x83, 0xf5, 0xf4, 0x45, 0x3c, 0xf8, 0x19, 0x00,
+	0x00, 0xff, 0xff, 0xe9, 0x1a, 0x9b, 0xfa, 0xc2, 0x03, 0x00, 0x00,
 }
 
 // Reference imports to suppress errors if they are not otherwise used.
@@ -177,6 +291,8 @@ type MsgClient interface {
 	// UpdateParams defines a (governance) operation for updating the module
 	// parameters. The authority defaults to the x/gov module account.
 	UpdateParams(ctx context.Context, in *MsgUpdateParams, opts ...grpc.CallOption) (*MsgUpdateParamsResponse, error)
+	// AttestCredential defines the AttestCredential RPC.
+	AttestCredential(ctx context.Context, in *MsgAttestCredential, opts ...grpc.CallOption) (*MsgAttestCredentialResponse, error)
 }
 
 type msgClient struct {
@@ -196,11 +312,22 @@ func (c *msgClient) UpdateParams(ctx context.Context, in *MsgUpdateParams, opts 
 	return out, nil
 }
 
+func (c *msgClient) AttestCredential(ctx context.Context, in *MsgAttestCredential, opts ...grpc.CallOption) (*MsgAttestCredentialResponse, error) {
+	out := new(MsgAttestCredentialResponse)
+	err := c.cc.Invoke(ctx, "/real.credential.v1.Msg/AttestCredential", in, out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // MsgServer is the server API for Msg service.
 type MsgServer interface {
 	// UpdateParams defines a (governance) operation for updating the module
 	// parameters. The authority defaults to the x/gov module account.
 	UpdateParams(context.Context, *MsgUpdateParams) (*MsgUpdateParamsResponse, error)
+	// AttestCredential defines the AttestCredential RPC.
+	AttestCredential(context.Context, *MsgAttestCredential) (*MsgAttestCredentialResponse, error)
 }
 
 // UnimplementedMsgServer can be embedded to have forward compatible implementations.
@@ -209,6 +336,9 @@ type UnimplementedMsgServer struct {
 
 func (*UnimplementedMsgServer) UpdateParams(ctx context.Context, req *MsgUpdateParams) (*MsgUpdateParamsResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateParams not implemented")
+}
+func (*UnimplementedMsgServer) AttestCredential(ctx context.Context, req *MsgAttestCredential) (*MsgAttestCredentialResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method AttestCredential not implemented")
 }
 
 func RegisterMsgServer(s grpc1.Server, srv MsgServer) {
@@ -233,6 +363,24 @@ func _Msg_UpdateParams_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Msg_AttestCredential_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(MsgAttestCredential)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(MsgServer).AttestCredential(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: "/real.credential.v1.Msg/AttestCredential",
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(MsgServer).AttestCredential(ctx, req.(*MsgAttestCredential))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 var Msg_serviceDesc = _Msg_serviceDesc
 var _Msg_serviceDesc = grpc.ServiceDesc{
 	ServiceName: "real.credential.v1.Msg",
@@ -241,6 +389,10 @@ var _Msg_serviceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateParams",
 			Handler:    _Msg_UpdateParams_Handler,
+		},
+		{
+			MethodName: "AttestCredential",
+			Handler:    _Msg_AttestCredential_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
@@ -310,6 +462,80 @@ func (m *MsgUpdateParamsResponse) MarshalToSizedBuffer(dAtA []byte) (int, error)
 	return len(dAtA) - i, nil
 }
 
+func (m *MsgAttestCredential) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgAttestCredential) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgAttestCredential) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if len(m.EvidenceHash) > 0 {
+		i -= len(m.EvidenceHash)
+		copy(dAtA[i:], m.EvidenceHash)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.EvidenceHash)))
+		i--
+		dAtA[i] = 0x22
+	}
+	if len(m.IssuerId) > 0 {
+		i -= len(m.IssuerId)
+		copy(dAtA[i:], m.IssuerId)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.IssuerId)))
+		i--
+		dAtA[i] = 0x1a
+	}
+	if len(m.CredentialRef) > 0 {
+		i -= len(m.CredentialRef)
+		copy(dAtA[i:], m.CredentialRef)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.CredentialRef)))
+		i--
+		dAtA[i] = 0x12
+	}
+	if len(m.Creator) > 0 {
+		i -= len(m.Creator)
+		copy(dAtA[i:], m.Creator)
+		i = encodeVarintTx(dAtA, i, uint64(len(m.Creator)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
+func (m *MsgAttestCredentialResponse) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *MsgAttestCredentialResponse) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *MsgAttestCredentialResponse) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	return len(dAtA) - i, nil
+}
+
 func encodeVarintTx(dAtA []byte, offset int, v uint64) int {
 	offset -= sovTx(v)
 	base := offset
@@ -337,6 +563,40 @@ func (m *MsgUpdateParams) Size() (n int) {
 }
 
 func (m *MsgUpdateParamsResponse) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	return n
+}
+
+func (m *MsgAttestCredential) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	l = len(m.Creator)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.CredentialRef)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.IssuerId)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	l = len(m.EvidenceHash)
+	if l > 0 {
+		n += 1 + l + sovTx(uint64(l))
+	}
+	return n
+}
+
+func (m *MsgAttestCredentialResponse) Size() (n int) {
 	if m == nil {
 		return 0
 	}
@@ -493,6 +753,234 @@ func (m *MsgUpdateParamsResponse) Unmarshal(dAtA []byte) error {
 		}
 		if fieldNum <= 0 {
 			return fmt.Errorf("proto: MsgUpdateParamsResponse: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgAttestCredential) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgAttestCredential: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgAttestCredential: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Creator", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.Creator = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 2:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field CredentialRef", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.CredentialRef = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 3:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field IssuerId", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.IssuerId = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		case 4:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field EvidenceHash", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowTx
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthTx
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthTx
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			m.EvidenceHash = string(dAtA[iNdEx:postIndex])
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipTx(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthTx
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
+func (m *MsgAttestCredentialResponse) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowTx
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: MsgAttestCredentialResponse: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: MsgAttestCredentialResponse: illegal tag %d (wire type %d)", fieldNum, wire)
 		}
 		switch fieldNum {
 		default:

@@ -27,6 +27,12 @@ func (am AppModule) AutoCLIOptions() *autocliv1.ModuleOptions {
 					RpcMethod: "UpdateParams",
 					Skip:      true, // skipped because authority gated
 				},
+				{
+					RpcMethod:      "AttestCredential",
+					Use:            "attest-credential [credential-ref] [issuer-id] [evidence-hash]",
+					Short:          "Send a attest-credential tx",
+					PositionalArgs: []*autocliv1.PositionalArgDescriptor{{ProtoField: "credential_ref"}, {ProtoField: "issuer_id"}, {ProtoField: "evidence_hash"}},
+				},
 			},
 		},
 	}
