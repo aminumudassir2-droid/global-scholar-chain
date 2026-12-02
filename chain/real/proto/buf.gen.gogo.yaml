@@ -8,6 +8,7 @@ plugins:
   - local: ["go", "tool", "github.com/cosmos/gogoproto/protoc-gen-gocosmos"]
     out: .
     opt:
+      - paths=source_relative
       - plugins=grpc
       - Mgoogle/protobuf/any.proto=github.com/cosmos/gogoproto/types/any
       - Mcosmos/orm/v1/orm.proto=cosmossdk.io/orm
