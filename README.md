@@ -41,6 +41,8 @@ Open http://localhost:3000.
 
 - [Product foundation](docs/PRODUCT_FOUNDATION.md)
 - [Security and privacy baseline](docs/SECURITY_AND_PRIVACY.md)
+- [GSC blockchain architecture and phased plan](docs/GSC_BLOCKCHAIN_ARCHITECTURE.md)
+- [GSC chain prototype workspace](chain/README.md)
 
 ## Contributions
 
