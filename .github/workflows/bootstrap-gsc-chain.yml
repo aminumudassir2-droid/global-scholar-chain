@@ -1,6 +1,7 @@
 name: Bootstrap GSC Cosmos SDK application
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - foundation/phase-1-starter
