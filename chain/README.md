@@ -4,7 +4,11 @@ This directory is reserved for the future GLOBAL SCHOLAR CHAIN application built
 
 **Current status: design stage. There is no running GSC blockchain, validator network, token, or mainnet here.**
 
-Read the blockchain architecture decision in ../docs/GSC_BLOCKCHAIN_ARCHITECTURE.md before implementing consensus or transaction logic.
+Read these design documents before implementing consensus or transaction logic:
+
+- ../docs/GSC_BLOCKCHAIN_ARCHITECTURE.md
+- ../docs/CREDENTIAL_TRANSACTION_SPEC.md
+- proto/gsc/credential/v1/tx.proto
 
 ## Planned components
 
