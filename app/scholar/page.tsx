@@ -20,6 +20,11 @@ export default async function ScholarPage() {
     .eq("user_id", data.user.id)
     .maybeSingle();
 
+  const founderEmail = process.env.GSC_FOUNDER_EMAIL?.trim().toLowerCase();
+  const isFounder = Boolean(
+    founderEmail && data.user.email?.trim().toLowerCase() === founderEmail,
+  );
+
   return (
     <main className="auth-shell">
       <section className="auth-card scholar-card">
@@ -38,6 +43,11 @@ export default async function ScholarPage() {
           <span>SCHOLAR PROFILE</span>
           <strong>{profile ? "Profile created" : "Not created yet"}</strong>
         </div>
+        {isFounder && (
+          <Link className="auth-submit scholar-action-link founder-entry-link" href="/founder">
+            Open Founder Dashboard <span aria-hidden="true">→</span>
+          </Link>
+        )}
         <Link className="auth-submit scholar-action-link" href="/scholar/profile">
           {profile ? "Edit scholar profile" : "Create scholar profile"} <span aria-hidden="true">→</span>
         </Link>
