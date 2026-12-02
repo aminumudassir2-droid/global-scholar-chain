@@ -41,6 +41,11 @@ export default async function ScholarPage() {
         <Link className="auth-submit scholar-action-link" href="/scholar/profile">
           {profile ? "Edit scholar profile" : "Create scholar profile"} <span aria-hidden="true">→</span>
         </Link>
+        {profile && (
+          <Link className="auth-submit scholar-action-link" href="/scholar/credentials">
+            Submit a qualification <span aria-hidden="true">→</span>
+          </Link>
+        )}
         <form action={signOut}>
           <button className="auth-submit auth-secondary-submit" type="submit">Sign out</button>
         </form>
