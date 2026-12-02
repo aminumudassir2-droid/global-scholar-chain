@@ -88,7 +88,9 @@ jobs:
           # before invoking Buf. The scaffold already includes Buf v2 and its
           # local Go plugin tools in go.mod.
           go tool buf dep update
-          go tool buf generate --template proto/buf.gen.gogo.yaml
+          go tool buf generate proto --template proto/buf.gen.gogo.yaml
+          echo "Generated protobuf files:"
+          find . -name '*tx*.pb.go' -o -name '*tx*_grpc.pb.go'
           test -f x/credential/types/tx.pb.go
           grep -R -n "MsgRegisterIssuer" x/credential/types --include='*.go'
           grep -R -n "RegisterIssuer(context.Context" x/credential/types --include='*.go'
