@@ -14,26 +14,35 @@ export default async function ScholarPage() {
       ? data.user.user_metadata.display_name
       : "Scholar";
 
+  const { data: profile } = await supabase
+    .from("scholar_profiles")
+    .select("id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
   return (
     <main className="auth-shell">
       <section className="auth-card scholar-card">
         <Link className="auth-brand" href="/">GSC <span>GLOBAL SCHOLAR CHAIN</span></Link>
-        <div className="auth-eyebrow">SIGNED IN SUCCESSFULLY</div>
+        <div className="auth-eyebrow">SCHOLAR WORKSPACE</div>
         <h1>Welcome, {displayName}</h1>
         <p className="auth-description">
-          Your GSC account is active. Your scholar profile and credential
-          submission workspace are the next steps in development.
+          Your GSC account is active. Start by creating your scholar profile.
+          Credential submission and institutional review will be separate steps.
         </p>
         <div className="account-detail">
           <span>ACCOUNT EMAIL</span>
           <strong>{data.user.email}</strong>
         </div>
         <div className="account-detail">
-          <span>ACCOUNT STATUS</span>
-          <strong>Authenticated</strong>
+          <span>SCHOLAR PROFILE</span>
+          <strong>{profile ? "Profile created" : "Not created yet"}</strong>
         </div>
+        <Link className="auth-submit scholar-action-link" href="/scholar/profile">
+          {profile ? "Edit scholar profile" : "Create scholar profile"} <span aria-hidden="true">→</span>
+        </Link>
         <form action={signOut}>
-          <button className="auth-submit" type="submit">Sign out</button>
+          <button className="auth-submit auth-secondary-submit" type="submit">Sign out</button>
         </form>
         <Link className="auth-back" href="/">Return to GSC homepage</Link>
       </section>
