@@ -30,5 +30,7 @@ jobs:
           cache-dependency-path: chain/go.mod
       - name: Format Go source
         run: gofmt -w $(find . -name '*.go' -type f)
+      - name: Resolve and verify Go module dependencies
+        run: go mod tidy
       - name: Run chain package tests
         run: go test ./...
