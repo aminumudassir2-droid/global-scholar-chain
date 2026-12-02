@@ -55,6 +55,17 @@ jobs:
           test -f real/go.mod
           find real -maxdepth 2 -type f | sort | head -80
 
+      - name: Scaffold the first GSC credential transaction
+        working-directory: chain
+        run: |
+          if grep -R -q "MsgAttestCredential" real/x/credential/types --include='*.go'; then
+            echo "MsgAttestCredential already exists; reusing the generated transaction."
+          else
+            ignite cosmos scaffold message attest-credential credential_ref:string issuer_id:string evidence_hash:string --module credential --signer creator --path real --yes
+          fi
+          grep -R -n "MsgAttestCredential" real/x/credential/types --include='*.go'
+          test -f real/proto/real/credential/tx.proto
+
       - name: Align OpenTelemetry experimental logs API with SDK
         working-directory: chain/real
         run: |
