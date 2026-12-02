@@ -68,13 +68,15 @@ jobs:
           go version
           go mod tidy
           go test ./...
-          go build ./...
+          go build -o "$RUNNER_TEMP/reald" ./cmd/reald
+          test -x "$RUNNER_TEMP/reald"
+          "$RUNNER_TEMP/reald" version
 
       - name: Initialize a one-validator local GSC testnet
         working-directory: chain/real
         run: |
           mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
-          ./reald testnet --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
+          "$RUNNER_TEMP/reald" testnet --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
           GENESIS="$(find "$RUNNER_TEMP/gsc-local-testnet" -name genesis.json -print -quit)"
           test -n "$GENESIS"
           NODE_HOME="$(dirname "$(dirname "$GENESIS")")"
@@ -82,7 +84,7 @@ jobs:
           echo "Node home: $NODE_HOME"
           test -f "$NODE_HOME/config/config.toml"
           test -f "$NODE_HOME/config/genesis.json"
-          ./reald start --help >/dev/null
+          "$RUNNER_TEMP/reald" start --help >/dev/null
 
       - name: Preserve generated source for diagnosis
         if: always()
