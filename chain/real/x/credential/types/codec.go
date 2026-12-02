@@ -9,6 +9,7 @@ import (
 func RegisterInterfaces(registrar codectypes.InterfaceRegistry) {
 	registrar.RegisterImplementations((*sdk.Msg)(nil),
 		&MsgAttestCredential{},
+		&MsgRegisterIssuer{},
 	)
 
 	registrar.RegisterImplementations((*sdk.Msg)(nil),
