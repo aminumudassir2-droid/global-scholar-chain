@@ -52,6 +52,13 @@ jobs:
           test -f real/go.mod
           find real -maxdepth 2 -type f | sort | head -80
 
+      - name: Align OpenTelemetry experimental logs API with SDK
+        working-directory: chain/real
+        run: |
+          # The generated dependency graph can otherwise select otel/log v0.19.0
+          # alongside sdk/log v0.20.0, which causes missing log.KeyValue/log.Value symbols.
+          go get go.opentelemetry.io/otel/log@v0.20.0
+
       - name: Build generated GSC blockchain application
         working-directory: chain/real
         run: |
