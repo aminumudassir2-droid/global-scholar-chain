@@ -58,10 +58,7 @@ jobs:
       - name: Align OpenTelemetry experimental logs API with SDK
         working-directory: chain/real
         run: |
-          # The generated dependency graph can otherwise select otel/log v0.19.0
-          # alongside sdk/log v0.20.0, which causes missing log.KeyValue/log.Value symbols.
           go get go.opentelemetry.io/otel/log@v0.20.0
-          # Buf v1.73.0 calls the v1 Connect interceptor API; v0.11.0 switched to v2-only APIs.
           go get connectrpc.com/otelconnect@v0.10.0
 
       - name: Scaffold the first GSC credential transaction
@@ -76,15 +73,20 @@ jobs:
           test -f real/proto/real/credential/v1/tx.proto
           test -f real/x/credential/types/tx.pb.go
 
+      - name: Inspect Ignite message scaffolder syntax
+        working-directory: chain
+        run: |
+          ignite cosmos scaffold message --help
+
       - name: Scaffold governance-controlled issuer registration transaction
         working-directory: chain
         run: |
-          if grep -R -q "MsgRegisterIssuer" real/x/credential/types --include='*.go'; then
-            echo "MsgRegisterIssuer already exists; reusing the generated transaction."
+          if grep -R -q "MsgRegisterissuer" real/x/credential/types --include='*.go'; then
+            echo "MsgRegisterissuer already exists; reusing the generated transaction."
           else
-            ignite cosmos scaffold message register-issuer --module credential --signer authority --path real --yes
+            ignite cosmos scaffold message registerissuer issuer_id:string signer_address:string --module credential --signer authority --path real --yes
           fi
-          grep -R -n "MsgRegisterIssuer" real/x/credential/types --include='*.go'
+          grep -R -n "MsgRegisterissuer" real/x/credential/types --include='*.go'
           test -f real/proto/real/credential/v1/tx.proto
           test -f real/x/credential/types/tx.pb.go
 
@@ -117,17 +119,14 @@ jobs:
           set -euo pipefail
           NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
           LOG_FILE="$RUNNER_TEMP/gsc-validator.log"
-
           "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$LOG_FILE" 2>&1 &
           NODE_PID=$!
           echo "Started GSC validator process: $NODE_PID"
-
           cleanup() {
             kill "$NODE_PID" 2>/dev/null || true
             wait "$NODE_PID" 2>/dev/null || true
           }
           trap cleanup EXIT
-
           BLOCK_HEIGHT=0
           for attempt in $(seq 1 90); do
             if ! kill -0 "$NODE_PID" 2>/dev/null; then
@@ -135,7 +134,6 @@ jobs:
               cat "$LOG_FILE"
               exit 1
             fi
-
             STATUS_JSON="$(curl --silent --show-error --max-time 2 http://127.0.0.1:26657/status || true)"
             if [ -n "$STATUS_JSON" ]; then
               BLOCK_HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
@@ -146,7 +144,6 @@ jobs:
             fi
             sleep 2
           done
-
           echo "Timed out waiting for GSC block production."
           cat "$LOG_FILE"
           exit 1
