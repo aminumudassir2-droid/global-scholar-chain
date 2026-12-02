@@ -48,7 +48,7 @@ jobs:
             exit 1
           fi
           ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real
-          ignite cosmos scaffold module credential --dep auth --path real
+          ignite cosmos scaffold module credential --dep auth --path real --yes
           test -f real/go.mod
           find real -maxdepth 2 -type f | sort | head -80
 
