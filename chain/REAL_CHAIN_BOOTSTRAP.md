@@ -6,7 +6,7 @@ This is the executable Cosmos SDK application workspace, separate from the earli
 
 - Cosmos SDK: v0.55.x
 - CometBFT: v0.40.x (the consensus engine used by the SDK)
-- Ignite CLI: v30.0.0
+- Ignite CLI: v30.0.0-rc.2
 - Go: 1.26.7
 - Account address prefix: `gsc`
 
@@ -14,7 +14,7 @@ Ignite CLI v30 is selected because its v30 line scaffolds Cosmos SDK v0.55.x app
 
 ## Bootstrap
 
-The GitHub Actions workflow `.github/workflows/bootstrap-gsc-chain.yml` builds the pinned Ignite CLI v30.0.0 from the official source tag using the documented `make install` procedure. It then scaffolds a clean application and the first `credential` module, checks that the generated module exists, builds and tests it, then commits the generated source to the feature branch. It refuses to overwrite an existing `chain/real` directory. The workflow also records Go and Ignite version diagnostics to make failures easier to identify.
+The GitHub Actions workflow `.github/workflows/bootstrap-gsc-chain.yml` builds the pinned Ignite CLI v30.0.0-rc.2 from the official, existing release-candidate source tag using the documented `make install` procedure. It then scaffolds a clean application and the first `credential` module, checks that the generated module exists, builds and tests it, then commits the generated source to the feature branch. It refuses to overwrite an existing `chain/real` directory. The workflow also records Go and Ignite version diagnostics to make failures easier to identify.
 
 ## What this milestone means
 
