@@ -82,7 +82,7 @@ jobs:
           if grep -R -q "MsgRegisterIssuer" real/x/credential/types --include='*.go'; then
             echo "MsgRegisterIssuer already exists; reusing the generated transaction."
           else
-            ignite cosmos scaffold message register-issuer issuer_id:string signer:string --module credential --signer authority --path real --yes
+            ignite cosmos scaffold message register-issuer issuer_id:string issuer_signer:string --module credential --signer authority --path real --yes
           fi
           grep -R -n "MsgRegisterIssuer" real/x/credential/types --include='*.go'
           test -f real/proto/real/credential/v1/tx.proto
