@@ -77,26 +77,19 @@ jobs:
 
       - name: Generate protobuf and gRPC code including governance issuer registration
         working-directory: chain/real
+        env:
+          GOTOOLCHAIN: local
         run: |
+          set -euo pipefail
           grep -q "rpc RegisterIssuer(MsgRegisterIssuer)" proto/real/credential/v1/tx.proto
           grep -q "message MsgRegisterIssuer" proto/real/credential/v1/tx.proto
-          echo "Checking protobuf dependency lockfile and regenerating with a clean Ignite cache."
-          # Ignite v30 hard-codes GOSUMDB=off and GOTOOLCHAIN=local+path
-          # for its internal go mod tidy. Route that one command through a
-          # wrapper so it uses the same Go environment proven by the preflight.
-          REAL_GO="$(command -v go)"
-          cat > "$RUNNER_TEMP/gsc-go-wrapper" <<'EOF'
-          #!/usr/bin/env bash
-          if [[ "${1:-}" == "mod" && "${2:-}" == "tidy" ]]; then
-            export GOTOOLCHAIN=local
-            export GOSUMDB=sum.golang.org
-          fi
-          exec "$REAL_GO" "$@"
-          EOF
-          chmod +x "$RUNNER_TEMP/gsc-go-wrapper"
-          export REAL_GO
-          export GONAME="$RUNNER_TEMP/gsc-go-wrapper"
-          ignite cosmos generate proto-go --yes --verbose --clear-cache --enable-proto-vendor
+          echo "Updating pinned Buf dependencies and generating Go protobuf/gRPC sources directly."
+          # Avoid Ignite's internal Go-command wrapper, which currently fails
+          # before invoking Buf. The scaffold already includes Buf v2 and its
+          # local Go plugin tools in go.mod.
+          go tool buf dep update
+          go tool buf generate --template proto/buf.gen.gogo.yaml
+          test -f x/credential/types/tx.pb.go
           grep -R -n "MsgRegisterIssuer" x/credential/types --include='*.go'
           grep -R -n "RegisterIssuer(context.Context" x/credential/types --include='*.go'
 
