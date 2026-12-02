@@ -44,11 +44,14 @@ jobs:
         working-directory: chain
         run: |
           if [ -d real ]; then
-            echo "chain/real already exists; refusing to overwrite it."
-            exit 1
+            echo "chain/real already exists; reusing the generated application."
+            test -f real/go.mod
+            test -f real/cmd/reald/main.go
+            test -f real/x/credential/module/module.go
+          else
+            ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real
+            ignite cosmos scaffold module credential --dep auth --path real --yes
           fi
-          ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real
-          ignite cosmos scaffold module credential --dep auth --path real --yes
           test -f real/go.mod
           find real -maxdepth 2 -type f | sort | head -80
 
