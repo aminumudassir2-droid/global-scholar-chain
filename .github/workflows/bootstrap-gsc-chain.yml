@@ -84,6 +84,47 @@ jobs:
           test -f "$NODE_HOME/config/priv_validator_key.json"
           "$RUNNER_TEMP/reald" start --help >/dev/null
 
+      - name: Start the local validator and verify committed blocks
+        working-directory: chain/real
+        shell: bash
+        run: |
+          set -euo pipefail
+          NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
+          LOG_FILE="$RUNNER_TEMP/gsc-validator.log"
+
+          "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$LOG_FILE" 2>&1 &
+          NODE_PID=$!
+          echo "Started GSC validator process: $NODE_PID"
+
+          cleanup() {
+            kill "$NODE_PID" 2>/dev/null || true
+            wait "$NODE_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          BLOCK_HEIGHT=0
+          for attempt in $(seq 1 90); do
+            if ! kill -0 "$NODE_PID" 2>/dev/null; then
+              echo "GSC validator exited before producing a block."
+              cat "$LOG_FILE"
+              exit 1
+            fi
+
+            STATUS_JSON="$(curl --silent --show-error --max-time 2 http://127.0.0.1:26657/status || true)"
+            if [ -n "$STATUS_JSON" ]; then
+              BLOCK_HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
+              if [[ "$BLOCK_HEIGHT" =~ ^[0-9]+$ ]] && [ "$BLOCK_HEIGHT" -ge 1 ]; then
+                echo "GSC local validator is producing blocks. Latest height: $BLOCK_HEIGHT"
+                exit 0
+              fi
+            fi
+            sleep 2
+          done
+
+          echo "Timed out waiting for GSC block production."
+          cat "$LOG_FILE"
+          exit 1
+
       - name: Preserve generated source for diagnosis
         if: always()
         uses: actions/upload-artifact@v4
