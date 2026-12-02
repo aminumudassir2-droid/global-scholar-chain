@@ -1,3 +1,5 @@
+import SupabaseStatus from "@/components/supabase-status";
+
 const pillars = [
   {
     number: "01",
@@ -99,6 +101,8 @@ export default function Home() {
         <div><strong>NEUTRAL BY PRINCIPLE</strong><span>Evidence, not religious judgement</span></div>
         <div><strong>PEOPLE FIRST</strong><span>Privacy and fair opportunity</span></div>
       </section>
+
+      <SupabaseStatus />
 
       <section className="section mission-section" id="mission">
         <div className="section-heading">
