@@ -261,3 +261,11 @@ h1 em, h2 em { color: var(--green); font-weight: 500; }
 .profile-notice strong { color: var(--green); font-size: 11px; }
 .profile-notice p { margin: 7px 0 0; color: #69766e; font-size: 11px; line-height: 1.7; }
 .profile-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 22px; }
+
+
+.credential-card { max-width: 760px; }
+.credential-history { margin-top: 28px; }
+.credential-history h2 { font-size: 1.15rem; margin-bottom: 12px; }
+.credential-item { display: grid; gap: 5px; padding: 14px 0; border-top: 1px solid rgba(148,163,184,.22); }
+.credential-item span, .credential-item small { color: var(--muted, #64748b); font-size: .88rem; }
+.profile-form input[type="file"] { padding: 12px; }
