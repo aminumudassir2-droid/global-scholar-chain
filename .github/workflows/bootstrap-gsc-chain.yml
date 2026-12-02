@@ -93,14 +93,12 @@ jobs:
           echo "Generated protobuf files:"
           find . -name '*tx*.pb.go' -o -name '*tx*_grpc.pb.go'
 
-          # gocosmos currently emits Go-package-import-path output into a
-          # nested directory even with paths=source_relative. Copy the
-          # generated package files into the module's actual Go package.
-          GENERATED_TYPES_DIR="./github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
-          if [ -d "$GENERATED_TYPES_DIR" ]; then
-            find "$GENERATED_TYPES_DIR" -maxdepth 1 -type f -name '*.pb.go' \
-              -exec cp -f {} x/credential/types/ \;
-          fi
+          # Buf emits the gocosmos output under the proto package path
+          # (real/credential/v1), while the Go module's hand-written keeper
+          # imports x/credential/types. The generated file declares package
+          # types and contains both protobuf messages and the gRPC Msg service.
+          test -f real/credential/v1/tx.pb.go
+          cp -f real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
 
           echo "Checking generated RegisterIssuer symbols in the real Go package:"
           test -f x/credential/types/tx.pb.go
