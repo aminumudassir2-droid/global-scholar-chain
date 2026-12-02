@@ -24,7 +24,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.26.11"
+          go-version: "1.26.7"
 
       - name: Install pinned Ignite CLI v30
         run: go install github.com/ignite/cli/v30@v30.0.0
