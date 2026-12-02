@@ -239,3 +239,25 @@ h1 em, h2 em { color: var(--green); font-weight: 500; }
   .auth-card h1 { font-size: 32px; }
   .auth-brand { margin-bottom: 28px; }
 }
+
+.scholar-action-link { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.auth-secondary-submit { margin-top: 12px; background: #edf3ee; color: var(--green); }
+.profile-shell { align-items: start; }
+.profile-card { width: min(100%, 680px); }
+.profile-form { margin-top: 26px; }
+.profile-form textarea, .profile-form select {
+  width: 100%; min-height: 47px; padding: 12px 13px; border: 1px solid #dce5de;
+  border-radius: 5px; outline: none; background: #fff; color: var(--ink);
+  font: inherit; font-size: 13px; line-height: 1.6; resize: vertical;
+}
+.profile-form textarea:focus, .profile-form select:focus {
+  border-color: #57836d; box-shadow: 0 0 0 3px rgba(22,77,59,.08);
+}
+.slug-input-wrap { display: flex; align-items: center; border: 1px solid #dce5de; border-radius: 5px; overflow: hidden; }
+.slug-input-wrap span { padding: 0 0 0 13px; color: #829087; font-size: 12px; white-space: nowrap; }
+.slug-input-wrap input { border: 0; box-shadow: none !important; }
+.field-hint { color: #87928b; font-size: 10px; font-weight: 400; line-height: 1.6; }
+.profile-notice { margin-top: 24px; padding: 15px; border-left: 3px solid var(--gold); background: #f7f5ef; }
+.profile-notice strong { color: var(--green); font-size: 11px; }
+.profile-notice p { margin: 7px 0 0; color: #69766e; font-size: 11px; line-height: 1.7; }
+.profile-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; margin-top: 22px; }
