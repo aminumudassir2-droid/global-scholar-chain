@@ -7,6 +7,7 @@ on:
       - foundation/phase-1-starter
     paths:
       - ".github/workflows/bootstrap-gsc-chain.yml"
+      - "chain/real/proto/real/credential/v1/tx.proto"
 
 permissions:
   contents: write
@@ -27,17 +28,11 @@ jobs:
           go-version: "1.26.7"
           check-latest: true
 
-      - name: Check Go toolchain
-        run: |
-          go version
-          go env GOPATH GOTOOLCHAIN
-
       - name: Build pinned Ignite CLI v30 from its official source
         run: |
           git clone --depth=1 --branch v30.0.0-rc.2 https://github.com/ignite/cli.git "$RUNNER_TEMP/ignite-cli"
           cd "$RUNNER_TEMP/ignite-cli"
           make install
-          command -v ignite
           ignite version
 
       - name: Generate the real Cosmos SDK chain application
@@ -53,47 +48,32 @@ jobs:
             ignite cosmos scaffold module credential --dep auth --path real --yes
           fi
           test -f real/go.mod
-          find real -maxdepth 2 -type f | sort | head -80
 
-      - name: Align OpenTelemetry experimental logs API with SDK
+      - name: Align OpenTelemetry dependencies
         working-directory: chain/real
         run: |
           go get go.opentelemetry.io/otel/log@v0.20.0
           go get connectrpc.com/otelconnect@v0.10.0
 
-      - name: Scaffold the first GSC credential transaction
+      - name: Confirm the original credential transaction is present
         working-directory: chain
         run: |
-          if grep -R -q "MsgAttestCredential" real/x/credential/types --include='*.go'; then
-            echo "MsgAttestCredential already exists; reusing the generated transaction."
-          else
-            ignite cosmos scaffold message attest-credential credential_ref:string issuer_id:string evidence_hash:string --module credential --signer creator --path real --yes
-          fi
           grep -R -n "MsgAttestCredential" real/x/credential/types --include='*.go'
           test -f real/proto/real/credential/v1/tx.proto
           test -f real/x/credential/types/tx.pb.go
 
-      - name: Inspect Ignite message scaffolder syntax
-        working-directory: chain
-        run: |
-          ignite cosmos scaffold message --help
-
-      - name: Scaffold governance-controlled issuer registration transaction
-        working-directory: chain
-        run: |
-          if grep -R -q "MsgRegisterissuer" real/x/credential/types --include='*.go'; then
-            echo "MsgRegisterissuer already exists; reusing the generated transaction."
-          else
-            ignite cosmos scaffold message registerissuer issuer_id:string signer_address:string --module credential --signer authority --path real --yes
-          fi
-          grep -R -n "MsgRegisterissuer" real/x/credential/types --include='*.go'
-          test -f real/proto/real/credential/v1/tx.proto
-          test -f real/x/credential/types/tx.pb.go
-
-      - name: Build generated GSC blockchain application
+      - name: Generate protobuf and gRPC code including governance issuer registration
         working-directory: chain/real
         run: |
-          go version
+          grep -q "rpc RegisterIssuer(MsgRegisterIssuer)" proto/real/credential/v1/tx.proto
+          grep -q "message MsgRegisterIssuer" proto/real/credential/v1/tx.proto
+          ignite cosmos generate proto-go --yes
+          grep -R -n "MsgRegisterIssuer" x/credential/types --include='*.go'
+          grep -R -n "RegisterIssuer(context.Context" x/credential/types --include='*.go'
+
+      - name: Build and test GSC blockchain application
+        working-directory: chain/real
+        run: |
           go mod tidy
           go test ./...
           go build -o "$RUNNER_TEMP/reald" ./cmd/reald
@@ -106,11 +86,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
           "$RUNNER_TEMP/reald" multi-node --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
           NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
-          echo "Node home: $NODE_HOME"
           test -f "$NODE_HOME/config/config.toml"
           test -f "$NODE_HOME/config/genesis.json"
           test -f "$NODE_HOME/config/priv_validator_key.json"
-          "$RUNNER_TEMP/reald" start --help >/dev/null
 
       - name: Start the local validator and verify committed blocks
         working-directory: chain/real
@@ -121,30 +99,18 @@ jobs:
           LOG_FILE="$RUNNER_TEMP/gsc-validator.log"
           "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$LOG_FILE" 2>&1 &
           NODE_PID=$!
-          echo "Started GSC validator process: $NODE_PID"
-          cleanup() {
-            kill "$NODE_PID" 2>/dev/null || true
-            wait "$NODE_PID" 2>/dev/null || true
-          }
+          cleanup() { kill "$NODE_PID" 2>/dev/null || true; wait "$NODE_PID" 2>/dev/null || true; }
           trap cleanup EXIT
-          BLOCK_HEIGHT=0
           for attempt in $(seq 1 90); do
-            if ! kill -0 "$NODE_PID" 2>/dev/null; then
-              echo "GSC validator exited before producing a block."
-              cat "$LOG_FILE"
-              exit 1
-            fi
+            if ! kill -0 "$NODE_PID" 2>/dev/null; then cat "$LOG_FILE"; exit 1; fi
             STATUS_JSON="$(curl --silent --show-error --max-time 2 http://127.0.0.1:26657/status || true)"
-            if [ -n "$STATUS_JSON" ]; then
-              BLOCK_HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
-              if [[ "$BLOCK_HEIGHT" =~ ^[0-9]+$ ]] && [ "$BLOCK_HEIGHT" -ge 1 ]; then
-                echo "GSC local validator is producing blocks. Latest height: $BLOCK_HEIGHT"
-                exit 0
-              fi
+            HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
+            if [[ "$HEIGHT" =~ ^[0-9]+$ ]] && [ "$HEIGHT" -ge 1 ]; then
+              echo "GSC local validator produced block $HEIGHT"
+              exit 0
             fi
             sleep 2
           done
-          echo "Timed out waiting for GSC block production."
           cat "$LOG_FILE"
           exit 1
 
@@ -166,5 +132,5 @@ jobs:
             echo "No generated changes to commit."
             exit 0
           fi
-          git commit -m "Bootstrap GSC Cosmos SDK blockchain application"
+          git commit -m "Generate GSC governance issuer transaction"
           git push origin foundation/phase-1-starter
