@@ -49,8 +49,8 @@ export default function Home() {
           <a href="#how-it-works">How it works</a>
           <a href="#principles">Our principles</a>
         </nav>
-        <a className="header-link" href="#get-involved">
-          Get involved <span aria-hidden="true">↗</span>
+        <a className="header-link" href="/auth">
+          Sign in / Join GSC <span aria-hidden="true">↗</span>
         </a>
       </header>
 
@@ -67,8 +67,8 @@ export default function Home() {
             <a className="button button-primary" href="#how-it-works">
               Explore the vision <span aria-hidden="true">→</span>
             </a>
-            <a className="button button-secondary" href="#principles">
-              Our principles
+            <a className="button button-secondary" href="/auth">
+              Create your account <span aria-hidden="true">→</span>
             </a>
           </div>
           <div className="hero-note">
