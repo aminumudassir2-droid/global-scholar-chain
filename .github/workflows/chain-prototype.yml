@@ -29,6 +29,6 @@ jobs:
           cache: true
           cache-dependency-path: chain/go.mod
       - name: Format Go source
-        run: gofmt -w credential
+        run: gofmt -w $(find . -name '*.go' -type f)
       - name: Run chain package tests
         run: go test ./...
