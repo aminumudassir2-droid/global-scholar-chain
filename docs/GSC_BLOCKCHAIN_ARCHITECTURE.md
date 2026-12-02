@@ -11,8 +11,8 @@ The network must remain neutral across religions, denominations, countries, and 
 ## 2. Proposed technology
 
 - Consensus engine: CometBFT, providing Byzantine-fault-tolerant consensus and replicated transaction ordering.
-- Application: Go application implementing the ABCI interface and GSC-specific state transitions.
-- Application state: A deterministic state machine for credential attestations, institution identities, validator governance, and revocations.
+- Application framework: Cosmos SDK, with GSC-specific Go modules and deterministic state transitions.
+- Application state: Cosmos SDK modules for credential attestations, institution identities, validator governance, and revocations, exposed to CometBFT through ABCI.
 - Web/API: Existing Next.js application and Supabase remain the user-facing and private-data layer.
 - Initial network: Local development network, followed by a multi-operator testnet. No public mainnet until independent security, governance, legal, and operational reviews are complete.
 
@@ -76,7 +76,7 @@ Do not claim decentralization while one party controls every validator or signin
 Finalize transaction schemas, privacy model, authorization roles, institution governance, validator operations, and failure handling.
 
 ### Phase B — Local prototype
-Build a Go ABCI application and run it with a local CometBFT node. Test deterministic state transitions, duplicate rejection, revocation, and restart/replay behavior.
+Build a minimal Cosmos SDK application in Go and run it with a local CometBFT-backed node. Test deterministic state transitions, duplicate rejection, revocation, and restart/replay behavior.
 
 ### Phase C — Private testnet
 Run validators on independently operated environments. Test outages, partitions, malicious/invalid transactions, upgrades, key rotation, and recovery.
