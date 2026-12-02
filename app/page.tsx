@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SupabaseStatus from "@/components/supabase-status";
 
 const pillars = [
@@ -37,21 +38,21 @@ export default function Home() {
       </div>
 
       <header className="site-header">
-        <a className="brand" href="/" aria-label="Global Scholar Chain home">
+        <Link className="brand" href="/" aria-label="Global Scholar Chain home">
           <span className="brand-mark">G</span>
           <span>
             <strong>GLOBAL SCHOLAR</strong>
             <small>CHAIN</small>
           </span>
-        </a>
+        </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
           <a href="#mission">Our mission</a>
           <a href="#how-it-works">How it works</a>
           <a href="#principles">Our principles</a>
         </nav>
-        <a className="header-link" href="/auth">
+        <Link className="header-link" href="/auth">
           Sign in / Join GSC <span aria-hidden="true">↗</span>
-        </a>
+        </Link>
       </header>
 
       <section className="hero">
@@ -67,9 +68,9 @@ export default function Home() {
             <a className="button button-primary" href="#how-it-works">
               Explore the vision <span aria-hidden="true">→</span>
             </a>
-            <a className="button button-secondary" href="/auth">
+            <Link className="button button-secondary" href="/auth">
               Create your account <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           </div>
           <div className="hero-note">
             <span className="note-icon">✳</span>
@@ -171,10 +172,10 @@ export default function Home() {
       </section>
 
       <footer className="site-footer">
-        <a className="brand footer-brand" href="/">
+        <Link className="brand footer-brand" href="/">
           <span className="brand-mark">G</span>
           <span><strong>GLOBAL SCHOLAR</strong><small>CHAIN</small></span>
-        </a>
+        </Link>
         <span>Trust in Knowledge. Verified Across the World.</span>
         <span>© {new Date().getFullYear()} GSC — Project in development</span>
       </footer>
