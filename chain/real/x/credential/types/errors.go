@@ -10,4 +10,5 @@ var (
 	ErrInvalidCredentialRef = errors.Register(ModuleName, 1103, "credential reference must be 32-byte hexadecimal")
 	ErrInvalidEvidenceHash = errors.Register(ModuleName, 1104, "evidence hash must be 32-byte hexadecimal")
 	ErrCredentialExists = errors.Register(ModuleName, 1105, "credential reference has already been attested")
+	ErrIssuerAlreadyRegistered = errors.Register(ModuleName, 1106, "issuer identifier is already registered")
 )
