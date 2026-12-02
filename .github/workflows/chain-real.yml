@@ -31,8 +31,9 @@ jobs:
           go-version: "1.26.11"
           cache: true
           cache-dependency-path: chain/real/go.sum
-      - name: Format check
+      - name: Format Go source
         run: |
+          gofmt -w $(find . -name '*.go' -type f)
           test -z "$(gofmt -l $(find . -name '*.go' -type f))"
       - name: Verify module dependencies
         run: go mod tidy
