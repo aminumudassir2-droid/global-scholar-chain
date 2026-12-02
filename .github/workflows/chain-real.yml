@@ -1,0 +1,42 @@
+name: GSC generated Cosmos chain tests
+
+on:
+  push:
+    branches:
+      - foundation/phase-1-starter
+    paths:
+      - "chain/real/**"
+      - ".github/workflows/chain-real.yml"
+  pull_request:
+    paths:
+      - "chain/real/**"
+      - ".github/workflows/chain-real.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  credential-module-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chain/real
+    steps:
+      - name: Check out GSC feature branch
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.11"
+          cache: true
+          cache-dependency-path: chain/real/go.sum
+      - name: Format check
+        run: |
+          test -z "$(gofmt -l $(find . -name '*.go' -type f))"
+      - name: Verify module dependencies
+        run: go mod tidy
+      - name: Run Cosmos SDK application tests
+        run: go test ./...
+      - name: Build GSC blockchain daemon
+        run: go build ./cmd/reald
