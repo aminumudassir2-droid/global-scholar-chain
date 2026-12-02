@@ -67,6 +67,20 @@ jobs:
           go test ./...
           go build ./...
 
+      - name: Initialize a one-validator local GSC testnet
+        working-directory: chain/real
+        run: |
+          mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
+          ./reald testnet --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
+          GENESIS="$(find "$RUNNER_TEMP/gsc-local-testnet" -name genesis.json -print -quit)"
+          test -n "$GENESIS"
+          NODE_HOME="$(dirname "$(dirname "$GENESIS")")"
+          echo "Generated genesis: $GENESIS"
+          echo "Node home: $NODE_HOME"
+          test -f "$NODE_HOME/config/config.toml"
+          test -f "$NODE_HOME/config/genesis.json"
+          ./reald start --help >/dev/null
+
       - name: Preserve generated source for diagnosis
         if: always()
         uses: actions/upload-artifact@v4
