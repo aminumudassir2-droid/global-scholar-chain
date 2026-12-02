@@ -269,3 +269,46 @@ h1 em, h2 em { color: var(--green); font-weight: 500; }
 .credential-item { display: grid; gap: 5px; padding: 14px 0; border-top: 1px solid rgba(148,163,184,.22); }
 .credential-item span, .credential-item small { color: var(--muted, #64748b); font-size: .88rem; }
 .profile-form input[type="file"] { padding: 12px; }
+
+
+/* Founder workspace */
+.founder-shell {
+  min-height: 100vh;
+  padding: 28px 18px 54px;
+  background: radial-gradient(circle at 8% 4%, #e6efe7 0, transparent 28%), var(--paper);
+}
+.founder-container { width: min(100%, 1080px); margin: 0 auto; }
+.founder-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0 24px; border-bottom: 1px solid var(--line); }
+.founder-header .auth-brand { margin: 0; }
+.founder-role { padding: 8px 11px; border: 1px solid #d7e3d9; border-radius: 4px; color: var(--green); font-size: 9px; font-weight: 700; letter-spacing: .12em; }
+.founder-welcome { padding: 46px 0 30px; }
+.founder-welcome h1 { margin: 14px 0 12px; font-family: 'Playfair Display', serif; font-size: clamp(34px, 6vw, 52px); font-weight: 500; letter-spacing: -.035em; }
+.founder-welcome > p { max-width: 690px; color: var(--muted); font-size: 14px; line-height: 1.85; }
+.founder-account { display: grid; gap: 6px; width: fit-content; max-width: 100%; margin-top: 22px; padding: 13px 16px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.founder-account span, .founder-card-label { color: #8a744e; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+.founder-account strong { overflow-wrap: anywhere; color: var(--green); font-size: 12px; }
+.founder-status-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.founder-status-card, .founder-module-card { padding: 21px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+.founder-status-card strong { display: block; margin-top: 11px; color: var(--green); font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 500; }
+.founder-status-card p, .founder-module-card p { margin: 9px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.founder-section { padding: 54px 0 40px; }
+.founder-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.founder-section-heading h2, .founder-next-step h2 { margin: 9px 0 0; font-family: 'Playfair Display', serif; font-size: clamp(25px, 4vw, 34px); font-weight: 500; letter-spacing: -.025em; }
+.founder-section-note { color: #87928b; font-size: 10px; }
+.founder-module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.founder-module-card > span { color: #a58a5b; font-size: 10px; font-weight: 700; letter-spacing: .1em; }
+.founder-module-card h3 { margin: 17px 0 0; color: var(--green); font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 500; }
+.founder-module-card small { display: block; margin-top: 13px; color: #8a744e; font-size: 9px; line-height: 1.5; }
+.founder-next-step { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 26px; border: 1px solid #d8e4da; border-radius: 8px; background: #edf3ee; }
+.founder-next-step > div { max-width: 650px; }
+.founder-next-step p { color: var(--muted); font-size: 11px; line-height: 1.8; }
+.founder-primary-link { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 15px; border-radius: 5px; background: var(--green); color: #fff; font-size: 10px; font-weight: 700; }
+.founder-entry-link { margin: 14px 0; background: #8a744e; }
+.founder-footer { display: flex; flex-wrap: wrap; gap: 20px; padding-top: 25px; }
+.founder-footer a { color: var(--green); font-size: 10px; font-weight: 700; }
+@media (max-width: 760px) {
+  .founder-status-grid, .founder-module-grid { grid-template-columns: 1fr; }
+  .founder-next-step { align-items: start; flex-direction: column; }
+  .founder-header { align-items: start; flex-direction: column; }
+  .founder-section-heading { align-items: start; flex-direction: column; }
+}
