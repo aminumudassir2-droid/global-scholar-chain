@@ -20,10 +20,10 @@ type Keeper struct {
 	// Address capable of registering issuers. In production this is the governance module account.
 	authority []byte
 
-	Schema         collections.Schema
-	Params         collections.Item[types.Params]
-	records        collections.Map[string, []byte]
-	issuerSigners  collections.Map[string, []byte]
+	Schema        collections.Schema
+	Params        collections.Item[types.Params]
+	records       collections.Map[string, []byte]
+	issuerSigners collections.Map[string, []byte]
 }
 
 func NewKeeper(
@@ -39,12 +39,12 @@ func NewKeeper(
 
 	sb := collections.NewSchemaBuilder(storeService)
 	k := Keeper{
-		storeService: storeService,
-		cdc: cdc,
-		addressCodec: addressCodec,
-		authority: append([]byte(nil), authority...),
-		Params: collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
-		records: collections.NewMap(sb, collections.NewPrefix("credential_records"), "credential_records", collections.StringKey, collections.BytesValue),
+		storeService:  storeService,
+		cdc:           cdc,
+		addressCodec:  addressCodec,
+		authority:     append([]byte(nil), authority...),
+		Params:        collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
+		records:       collections.NewMap(sb, collections.NewPrefix("credential_records"), "credential_records", collections.StringKey, collections.BytesValue),
 		issuerSigners: collections.NewMap(sb, collections.NewPrefix("issuer_signers"), "issuer_signers", collections.StringKey, collections.BytesValue),
 	}
 	_ = authKeeper
@@ -64,12 +64,20 @@ func (k Keeper) GetAuthority() []byte {
 
 // RegisterIssuer binds a public issuer identifier to the account allowed to attest
 // credentials for that issuer. Only the configured governance authority may call it.
+// Existing registrations cannot be overwritten by this operation.
 func (k Keeper) RegisterIssuer(ctx context.Context, authority []byte, issuerID, signer string) error {
 	if !bytes.Equal(authority, k.authority) {
 		return types.ErrInvalidSigner
 	}
 	if issuerID == "" || len(issuerID) > 128 {
 		return types.ErrInvalidIssuerID
+	}
+	exists, err := k.issuerSigners.Has(ctx, issuerID)
+	if err != nil {
+		return fmt.Errorf("check issuer registration: %w", err)
+	}
+	if exists {
+		return types.ErrIssuerAlreadyRegistered
 	}
 	signerBytes, err := k.addressCodec.StringToBytes(signer)
 	if err != nil {
@@ -83,17 +91,14 @@ func (k Keeper) GetCredential(ctx context.Context, credentialRef string) ([]byte
 	return k.records.Get(ctx, credentialRef)
 }
 
-// issuerSigner returns the authorized signer for an issuer.
 func (k Keeper) issuerSigner(ctx context.Context, issuerID string) ([]byte, error) {
 	return k.issuerSigners.Get(ctx, issuerID)
 }
 
-// saveCredential persists a deterministic, privacy-minimal record.
 func (k Keeper) saveCredential(ctx context.Context, credentialRef string, record []byte) error {
 	return k.records.Set(ctx, credentialRef, record)
 }
 
-// credentialExists reports whether a reference has already been attested.
 func (k Keeper) credentialExists(ctx context.Context, credentialRef string) (bool, error) {
 	return k.records.Has(ctx, credentialRef)
 }
