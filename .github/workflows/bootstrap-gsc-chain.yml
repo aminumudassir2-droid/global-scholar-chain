@@ -61,6 +61,8 @@ jobs:
           # The generated dependency graph can otherwise select otel/log v0.19.0
           # alongside sdk/log v0.20.0, which causes missing log.KeyValue/log.Value symbols.
           go get go.opentelemetry.io/otel/log@v0.20.0
+          # Buf v1.73.0 calls the v1 Connect interceptor API; v0.11.0 switched to v2-only APIs.
+          go get connectrpc.com/otelconnect@v0.10.0
 
       - name: Scaffold the first GSC credential transaction
         working-directory: chain
