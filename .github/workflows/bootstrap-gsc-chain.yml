@@ -1,0 +1,58 @@
+name: Bootstrap GSC Cosmos SDK application
+
+on:
+  push:
+    branches:
+      - foundation/phase-1-starter
+    paths:
+      - ".github/workflows/bootstrap-gsc-chain.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GSC feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/phase-1-starter
+          persist-credentials: true
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.11"
+
+      - name: Install pinned Ignite CLI v30
+        run: go install github.com/ignite/cli/v30@v30.0.0
+
+      - name: Generate the real Cosmos SDK chain application
+        working-directory: chain
+        run: |
+          if [ -d real ]; then
+            echo "chain/real already exists; refusing to overwrite it."
+            exit 1
+          fi
+          ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real -y
+          ignite cosmos scaffold module credential --dep auth --path real -y
+
+      - name: Build generated GSC blockchain application
+        working-directory: chain/real
+        run: |
+          go mod tidy
+          go test ./...
+          go build ./...
+
+      - name: Commit generated chain application
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chain/real
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            exit 0
+          fi
+          git commit -m "Bootstrap GSC Cosmos SDK blockchain application"
+          git push origin foundation/phase-1-starter
