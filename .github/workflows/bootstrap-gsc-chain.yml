@@ -81,6 +81,21 @@ jobs:
           grep -q "rpc RegisterIssuer(MsgRegisterIssuer)" proto/real/credential/v1/tx.proto
           grep -q "message MsgRegisterIssuer" proto/real/credential/v1/tx.proto
           echo "Checking protobuf dependency lockfile and regenerating with a clean Ignite cache."
+          # Ignite v30 hard-codes GOSUMDB=off and GOTOOLCHAIN=local+path
+          # for its internal go mod tidy. Route that one command through a
+          # wrapper so it uses the same Go environment proven by the preflight.
+          REAL_GO="$(command -v go)"
+          cat > "$RUNNER_TEMP/gsc-go-wrapper" <<'EOF'
+          #!/usr/bin/env bash
+          if [[ "${1:-}" == "mod" && "${2:-}" == "tidy" ]]; then
+            export GOTOOLCHAIN=local
+            export GOSUMDB=sum.golang.org
+          fi
+          exec "$REAL_GO" "$@"
+          EOF
+          chmod +x "$RUNNER_TEMP/gsc-go-wrapper"
+          export REAL_GO
+          export GONAME="$RUNNER_TEMP/gsc-go-wrapper"
           ignite cosmos generate proto-go --yes --verbose --clear-cache --enable-proto-vendor
           grep -R -n "MsgRegisterIssuer" x/credential/types --include='*.go'
           grep -R -n "RegisterIssuer(context.Context" x/credential/types --include='*.go'
