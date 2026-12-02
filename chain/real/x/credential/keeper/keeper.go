@@ -1,6 +1,7 @@
 package keeper
 
 import (
+	"bytes"
 	"fmt"
 
 	"cosmossdk.io/collections"
@@ -15,14 +16,13 @@ type Keeper struct {
 	storeService corestore.KVStoreService
 	cdc          codec.Codec
 	addressCodec address.Codec
-	// Address capable of executing a MsgUpdateParams message.
-	// Typically, this should be the x/gov module account.
+	// Address capable of registering issuers. In production this is the governance module account.
 	authority []byte
 
-	Schema collections.Schema
-	Params collections.Item[types.Params]
-
-	authKeeper types.AuthKeeper
+	Schema         collections.Schema
+	Params         collections.Item[types.Params]
+	records        collections.Map[string, []byte]
+	issuerSigners  collections.Map[string, []byte]
 }
 
 func NewKeeper(
@@ -30,7 +30,6 @@ func NewKeeper(
 	cdc codec.Codec,
 	addressCodec address.Codec,
 	authority []byte,
-
 	authKeeper types.AuthKeeper,
 ) Keeper {
 	if _, err := addressCodec.BytesToString(authority); err != nil {
@@ -38,27 +37,62 @@ func NewKeeper(
 	}
 
 	sb := collections.NewSchemaBuilder(storeService)
-
 	k := Keeper{
 		storeService: storeService,
-		cdc:          cdc,
+		cdc: cdc,
 		addressCodec: addressCodec,
-		authority:    authority,
-
-		authKeeper: authKeeper,
-		Params:     collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
+		authority: append([]byte(nil), authority...),
+		Params: collections.NewItem(sb, types.ParamsKey, "params", codec.CollValue[types.Params](cdc)),
+		records: collections.NewMap(sb, collections.NewPrefix("credential_records"), "credential_records", collections.StringKey, collections.BytesValue),
+		issuerSigners: collections.NewMap(sb, collections.NewPrefix("issuer_signers"), "issuer_signers", collections.StringKey, collections.BytesValue),
 	}
+	_ = authKeeper
 
 	schema, err := sb.Build()
 	if err != nil {
 		panic(err)
 	}
 	k.Schema = schema
-
 	return k
 }
 
-// GetAuthority returns the module's authority.
+// GetAuthority returns the module's governance authority.
 func (k Keeper) GetAuthority() []byte {
-	return k.authority
+	return append([]byte(nil), k.authority...)
+}
+
+// RegisterIssuer binds a public issuer identifier to the account allowed to attest
+// credentials for that issuer. Only the configured governance authority may call it.
+func (k Keeper) RegisterIssuer(ctx context.Context, authority []byte, issuerID, signer string) error {
+	if !bytes.Equal(authority, k.authority) {
+		return types.ErrInvalidSigner
+	}
+	if issuerID == "" || len(issuerID) > 128 {
+		return types.ErrInvalidIssuerID
+	}
+	signerBytes, err := k.addressCodec.StringToBytes(signer)
+	if err != nil {
+		return fmt.Errorf("invalid issuer signer address: %w", err)
+	}
+	return k.issuerSigners.Set(ctx, issuerID, signerBytes)
+}
+
+// GetCredential returns the public proof record for an opaque credential reference.
+func (k Keeper) GetCredential(ctx context.Context, credentialRef string) ([]byte, error) {
+	return k.records.Get(ctx, credentialRef)
+}
+
+// issuerSigner returns the authorized signer for an issuer.
+func (k Keeper) issuerSigner(ctx context.Context, issuerID string) ([]byte, error) {
+	return k.issuerSigners.Get(ctx, issuerID)
+}
+
+// saveCredential persists a deterministic, privacy-minimal record.
+func (k Keeper) saveCredential(ctx context.Context, credentialRef string, record []byte) error {
+	return k.records.Set(ctx, credentialRef, record)
+}
+
+// credentialExists reports whether a reference has already been attested.
+func (k Keeper) credentialExists(ctx context.Context, credentialRef string) (bool, error) {
+	return k.records.Has(ctx, credentialRef)
 }
