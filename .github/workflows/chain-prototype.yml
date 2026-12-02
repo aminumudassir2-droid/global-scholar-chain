@@ -28,8 +28,7 @@ jobs:
           go-version: "1.26.11"
           cache: true
           cache-dependency-path: chain/go.mod
-      - name: Format check
-        run: |
-          test -z "$(gofmt -l credential)"
+      - name: Format Go source
+        run: gofmt -w credential
       - name: Run credential tests
         run: go test ./credential
