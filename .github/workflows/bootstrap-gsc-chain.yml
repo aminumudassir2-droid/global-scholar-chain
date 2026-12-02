@@ -31,12 +31,14 @@ jobs:
         run: |
           go version
           go env GOPATH GOTOOLCHAIN
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      - name: Install pinned Ignite CLI v30
+      - name: Build pinned Ignite CLI v30 from its official source
         run: |
-          go install github.com/ignite/cli/v30@v30.0.0
-          "$(go env GOPATH)/bin/ignite" version
+          git clone --depth=1 --branch v30.0.0 https://github.com/ignite/cli.git "$RUNNER_TEMP/ignite-cli"
+          cd "$RUNNER_TEMP/ignite-cli"
+          make install
+          command -v ignite
+          ignite version
 
       - name: Generate the real Cosmos SDK chain application
         working-directory: chain
@@ -45,8 +47,8 @@ jobs:
             echo "chain/real already exists; refusing to overwrite it."
             exit 1
           fi
-          "$(go env GOPATH)/bin/ignite" cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real -y
-          "$(go env GOPATH)/bin/ignite" cosmos scaffold module credential --dep auth --path real -y
+          ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real -y
+          ignite cosmos scaffold module credential --dep auth --path real -y
           test -f real/go.mod
           find real -maxdepth 2 -type f | sort | head -80
 
