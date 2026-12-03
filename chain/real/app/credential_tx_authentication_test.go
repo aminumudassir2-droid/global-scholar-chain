@@ -1,4 +1,4 @@
-package app_test
+package app
 
 import (
 	"context"
@@ -12,7 +12,6 @@ import (
 	sdkmath "cosmossdk.io/math"
 	"github.com/stretchr/testify/require"
 
-	gscapp "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/app"
 	credentialkeeper "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/keeper"
 	credentialtypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 	"github.com/cosmos/cosmos-sdk/client"
@@ -20,6 +19,7 @@ import (
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/testutil/sims"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
+	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	authsign "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
@@ -59,17 +59,21 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	var txConfig client.TxConfig
 	var credentialKeeper credentialkeeper.Keeper
 	var accountKeeper authkeeper.AccountKeeper
+	var bankKeeper bankkeeper.Keeper
 	baseApp, err := sims.SetupWithConfiguration(
-		depinject.Configs(gscapp.AppConfig(), depinject.Supply(log.NewNopLogger())),
+		depinject.Configs(AppConfig(), depinject.Supply(log.NewNopLogger())),
 		startup,
 		&txConfig,
 		&credentialKeeper,
 		&accountKeeper,
+		&bankKeeper,
 	)
 	require.NoError(t, err)
 	require.NotNil(t, baseApp)
 	require.NotNil(t, txConfig)
 	require.NotNil(t, accountKeeper)
+	require.NotNil(t, bankKeeper)
+	require.NoError(t, configureAnteHandler(baseApp.BaseApp, accountKeeper, bankKeeper, txConfig))
 
 	_, err = baseApp.Commit()
 	require.NoError(t, err, "commit initialized test chain before opening a test block")
