@@ -122,7 +122,7 @@ jobs:
           RPCS=()
           for index in 0 1 2 3; do
             NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
-            RPC_ADDR="$(awk '/^\\[rpc\\]/{inside=1;next}/^\\[/{inside=0}inside && /^laddr = /{gsub(/"/,"",$3); print $3; exit}' "$NODE_HOME/config/config.toml")"
+            RPC_ADDR="$(awk 'index($0, "[rpc]") == 1 {inside=1; next} substr($0,1,1) == "[" {inside=0} inside && /^laddr = / {gsub(/"/,"",$3); print $3; exit}' "$NODE_HOME/config/config.toml")"
             test -n "$RPC_ADDR"
             "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$RUNNER_TEMP/gsc-validator${index}.log" 2>&1 &
             PIDS+=("$!")
