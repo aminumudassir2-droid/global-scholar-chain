@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"testing"
+	"time"
 
 
 	"cosmossdk.io/depinject"
@@ -17,10 +18,14 @@ import (
 	credentialtypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 	"github.com/cosmos/cosmos-sdk/client"
 	"github.com/cosmos/cosmos-sdk/crypto/keys/secp256k1"
+	"github.com/cosmos/cosmos-sdk/crypto/keys/ed25519"
 	sdk "github.com/cosmos/cosmos-sdk/types"
 	"github.com/cosmos/cosmos-sdk/testutil/sims"
 	authkeeper "github.com/cosmos/cosmos-sdk/x/auth/keeper"
 	bankkeeper "github.com/cosmos/cosmos-sdk/x/bank/keeper"
+	govmodule "github.com/cosmos/cosmos-sdk/x/gov"
+	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
+	stakingtypes "github.com/cosmos/cosmos-sdk/x/staking/types"
 	authtypes "github.com/cosmos/cosmos-sdk/x/auth/types"
 	authsign "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
@@ -34,6 +39,7 @@ type txAuthFixture struct {
 	txConfig  client.TxConfig
 	keeper    credentialkeeper.Keeper
 	gov       *govkeeper.Keeper
+	staking   *stakingkeeper.Keeper
 	auth      authkeeper.AccountKeeper
 	ctx       sdk.Context
 	issuerKey *secp256k1.PrivKey
@@ -65,6 +71,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	var accountKeeper authkeeper.AccountKeeper
 	var bankKeeper bankkeeper.Keeper
 	var governanceKeeper *govkeeper.Keeper
+	var stakingKeeper *stakingkeeper.Keeper
 	var anteErr error
 	startup.BaseAppOption = func(baseApp *baseapp.BaseApp) {
 		anteErr = configureAnteHandler(baseApp, accountKeeper, bankKeeper, txConfig)
@@ -77,6 +84,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 		&accountKeeper,
 		&bankKeeper,
 		&governanceKeeper,
+		&stakingKeeper,
 	)
 	require.NoError(t, err)
 	require.NotNil(t, baseApp)
@@ -84,6 +92,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NotNil(t, accountKeeper)
 	require.NotNil(t, bankKeeper)
 	require.NotNil(t, governanceKeeper)
+	require.NotNil(t, stakingKeeper)
 	require.NoError(t, anteErr, "configure production SDK ante handler before app is sealed")
 
 	_, err = baseApp.Commit()
@@ -94,7 +103,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NoError(t, credentialKeeper.RegisterIssuer(ctx, governanceAuthority, "university-test", issuerAddress))
 
 	return &txAuthFixture{
-		app: baseApp, txConfig: txConfig, keeper: credentialKeeper, gov: governanceKeeper,
+		app: baseApp, txConfig: txConfig, keeper: credentialKeeper, gov: governanceKeeper, staking: stakingKeeper,
 		auth: accountKeeper, ctx: ctx, issuerKey: issuerKey, attacker: attackerKey,
 	}
 }
@@ -198,30 +207,46 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 }
 
 
-// TestGovernanceCanAdmitIssuerRegistrationProposal verifies that issuer
-// registration is accepted as governance proposal content with the governance
-// module account as its declared authority. Submitting the proposal must not
-// itself register the issuer; execution is deferred until the voting process
-// passes and the governance end blocker executes the proposal messages.
-func TestGovernanceCanAdmitIssuerRegistrationProposal(t *testing.T) {
+// TestGovernanceProposalRegistersIssuerOnlyAfterVotePasses exercises the
+// governance deposit, validator vote, and end-block execution path. The issuer
+// registry must remain unchanged before approval and update only after the
+// proposal passes and the governance module executes MsgRegisterIssuer.
+func TestGovernanceProposalRegistersIssuerOnlyAfterVotePasses(t *testing.T) {
 	f := newTxAuthFixture(t)
 	governanceAddress := authtypes.NewModuleAddress(govtypes.ModuleName).String()
-	issuerAddress := sdk.AccAddress(f.issuerKey.PubKey().Address()).String()
+	issuerAccount := sdk.AccAddress(f.issuerKey.PubKey().Address())
+	issuerAddress := issuerAccount.String()
 	const issuerID = "proposal-university"
+
+	// Create a test-only validator backed by the fixture's funded issuer account.
+	consensusKey := ed25519.GenPrivKey()
+	selfBond := sdk.NewCoin(sdk.DefaultBondDenom, sdk.TokensFromConsensusPower(10, sdk.DefaultPowerReduction))
+	createValidatorMsg, err := stakingtypes.NewMsgCreateValidator(
+		sdk.ValAddress(issuerAccount).String(),
+		consensusKey.PubKey(),
+		selfBond,
+		stakingtypes.Description{Moniker: "GSC governance test"},
+		stakingtypes.NewCommissionRates(sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec()),
+		sdkmath.OneInt(),
+	)
+	require.NoError(t, err)
+	_, err = stakingkeeper.NewMsgServerImpl(f.staking).CreateValidator(f.ctx, createValidatorMsg)
+	require.NoError(t, err)
+	_, err = f.staking.EndBlocker(f.ctx)
+	require.NoError(t, err, "the test validator must become active before voting")
 
 	msg := &credentialtypes.MsgRegisterIssuer{
 		Authority:     governanceAddress,
 		IssuerId:      issuerID,
 		SignerAddress: issuerAddress,
 	}
-
 	proposal, err := f.gov.SubmitProposal(
 		f.ctx,
 		[]sdk.Msg{msg},
 		"",
 		"Register a verified university issuer",
 		"Authorize the university wallet to attest credential proofs.",
-		sdk.AccAddress(f.issuerKey.PubKey().Address()),
+		issuerAccount,
 		false,
 	)
 	require.NoError(t, err, "governance should accept a correctly-authorized issuer registration message")
@@ -230,5 +255,31 @@ func TestGovernanceCanAdmitIssuerRegistrationProposal(t *testing.T) {
 
 	registered, err := f.keeper.HasIssuer(f.ctx, issuerID)
 	require.NoError(t, err)
-	require.False(t, registered, "proposal submission alone must not register an issuer before approval and execution")
+	require.False(t, registered, "proposal submission alone must not register an issuer")
+
+	params, err := f.gov.Params.Get(f.ctx)
+	require.NoError(t, err)
+	govMsgServer := govkeeper.NewMsgServerImpl(f.gov)
+	_, err = govMsgServer.Deposit(f.ctx, govv1types.NewMsgDeposit(issuerAccount, proposal.Id, params.MinDeposit))
+	require.NoError(t, err, "the minimum deposit should move the proposal into voting")
+
+	proposal, err = f.gov.Proposals.Get(f.ctx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_VOTING_PERIOD, proposal.Status)
+
+	err = f.gov.AddVote(f.ctx, proposal.Id, issuerAccount, govv1types.NewNonSplitVoteOption(govv1types.OptionYes), "")
+	require.NoError(t, err, "the active validator should be able to vote yes")
+
+	newHeader := f.ctx.BlockHeader()
+	newHeader.Time = newHeader.Time.Add(*params.MaxDepositPeriod).Add(*params.VotingPeriod).Add(time.Second)
+	votingEndCtx := f.ctx.WithBlockHeader(newHeader)
+	require.NoError(t, govmodule.EndBlocker(votingEndCtx, f.gov), "governance end blocker should execute a passed proposal")
+
+	proposal, err = f.gov.Proposals.Get(votingEndCtx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_PASSED, proposal.Status)
+
+	registered, err = f.keeper.HasIssuer(votingEndCtx, issuerID)
+	require.NoError(t, err)
+	require.True(t, registered, "the issuer should be registered only after successful governance execution")
 }
