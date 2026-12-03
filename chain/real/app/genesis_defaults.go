@@ -3,13 +3,13 @@ package app
 import (
 	"encoding/json"
 	"fmt"
-
-	govv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 )
 
 // applyGSCGenesisDefaults applies consensus-critical GSC defaults exactly once,
-// while the chain is being initialized. Runtime governance changes are not
-// overwritten on subsequent process restarts.
+// while the chain is being initialized. Governance protobuf JSON encodes uint64
+// fields (such as starting_proposal_id) as strings, so preserve the module JSON
+// and update only the threshold field instead of decoding it with encoding/json
+// into a Go uint64 struct.
 func applyGSCGenesisDefaults(appState []byte) ([]byte, error) {
 	var state map[string]json.RawMessage
 	if err := json.Unmarshal(appState, &state); err != nil {
@@ -21,16 +21,29 @@ func applyGSCGenesisDefaults(appState []byte) ([]byte, error) {
 		return nil, fmt.Errorf("application genesis is missing the gov module state")
 	}
 
-	var govState govv1.GenesisState
+	var govState map[string]json.RawMessage
 	if err := json.Unmarshal(govJSON, &govState); err != nil {
 		return nil, fmt.Errorf("decode governance genesis: %w", err)
 	}
-	if govState.Params == nil {
+	paramsJSON, ok := govState["params"]
+	if !ok || string(paramsJSON) == "null" {
 		return nil, fmt.Errorf("governance genesis is missing params")
 	}
 
+	var params map[string]json.RawMessage
+	if err := json.Unmarshal(paramsJSON, &params); err != nil {
+		return nil, fmt.Errorf("decode governance params: %w", err)
+	}
+
 	// Require at least 67% YES voting power for ordinary governance proposals.
-	govState.Params.Threshold = "0.67"
+	thresholdJSON, _ := json.Marshal("0.67")
+	params["threshold"] = thresholdJSON
+
+	updatedParamsJSON, err := json.Marshal(params)
+	if err != nil {
+		return nil, fmt.Errorf("encode governance params: %w", err)
+	}
+	govState["params"] = updatedParamsJSON
 
 	updatedGovJSON, err := json.Marshal(govState)
 	if err != nil {
