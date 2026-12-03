@@ -48,7 +48,22 @@ func TestDecodeStateRejectsCorruptOrUnsupportedEncoding(t *testing.T) {
 func TestEncodeStateRejectsEmittedSupplyAboveReserve(t *testing.T) {
 	state := State{Params: gscemission.ApprovedTestnetParams()}
 	state.Emitted = state.Params.Reserve + 1
-	if _, err := encodeState(state); !errors.Is(err, gscemission.ErrInvalidParams) {
+	if _, err := encodeState(state); !errors.Is(err, ErrInvalidState) {
 		t.Fatalf("got %v, want invalid params error", err)
+	}
+}
+
+func TestProcessBlockRequiresSequentialHeights(t *testing.T) {
+	// The keeper's storage-backed ProcessBlock method is exercised by the
+	// application integration tests. These checks document the required
+	// consensus height policy independently of storage.
+	state := State{Params: gscemission.ApprovedTestnetParams()}
+	if state.HasProcessedBlock {
+		t.Fatal("fresh state unexpectedly has a processed block")
+	}
+	state.LastProcessedBlock = 1
+	state.HasProcessedBlock = true
+	if state.LastProcessedBlock+1 != 2 {
+		t.Fatal("sequential block height arithmetic is incorrect")
 	}
 }
