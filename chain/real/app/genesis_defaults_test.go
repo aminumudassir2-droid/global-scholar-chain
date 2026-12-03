@@ -36,7 +36,8 @@ func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceState(t *testing.T) {
 }
 
 func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceParams(t *testing.T) {
-	appJSON := []byte(`{"gov":{"starting_proposal_id":"1"}}`)
+	// Protobuf JSON encodes uint64 fields as JSON numbers, not strings.
+	appJSON := []byte(`{"gov":{"starting_proposal_id":1}}`)
 	_, err := applyGSCGenesisDefaults(appJSON)
 	require.ErrorContains(t, err, "missing params")
 }
