@@ -147,8 +147,8 @@ func (am AppModule) BeginBlock(ctx context.Context) error {
 
 	supply := am.bankKeeper.GetSupply(ctx, BaseDenom)
 	nextSupply := supply.Amount.Add(math.NewIntFromUint64(reward))
-	if nextSupply.GT(math.NewIntFromUint64(MaximumSupply)) {
-		return ErrMaxSupplyExceeded
+	if err := checkSupplyCap(supply.Amount, reward); err != nil {
+		return err
 	}
 
 	coins := sdk.NewCoins(sdk.NewCoin(BaseDenom, math.NewIntFromUint64(reward)))
@@ -157,6 +157,17 @@ func (am AppModule) BeginBlock(ctx context.Context) error {
 	}
 	if err := am.bankKeeper.SendCoinsFromModuleToModule(ctx, ModuleName, authtypes.FeeCollectorName, coins); err != nil {
 		return fmt.Errorf("send GSC validator reward to fee collector: %w", err)
+	}
+	return nil
+}
+
+func checkSupplyCap(currentSupply math.Int, reward uint64) error {
+	maximum := math.NewIntFromUint64(MaximumSupply)
+	if currentSupply.IsNegative() || currentSupply.GT(maximum) {
+		return ErrMaxSupplyExceeded
+	}
+	if currentSupply.Add(math.NewIntFromUint64(reward)).GT(maximum) {
+		return ErrMaxSupplyExceeded
 	}
 	return nil
 }
