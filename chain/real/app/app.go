@@ -31,6 +31,7 @@ import (
 	distrkeeper "github.com/cosmos/cosmos-sdk/x/distribution/keeper"
 	"github.com/cosmos/cosmos-sdk/x/genutil"
 	genutiltypes "github.com/cosmos/cosmos-sdk/x/genutil/types"
+	mintkeeper "github.com/cosmos/cosmos-sdk/x/mint/keeper"
 	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 	slashingkeeper "github.com/cosmos/cosmos-sdk/x/slashing/keeper"
 	stakingkeeper "github.com/cosmos/cosmos-sdk/x/staking/keeper"
@@ -113,6 +114,9 @@ func AppConfig() depinject.Config {
 			// supply custom module basics
 			map[string]module.AppModuleBasic{
 				genutiltypes.ModuleName: genutil.NewAppModuleBasic(genutiltypes.DefaultMessageValidator),
+			// Keep the SDK mint module registered for compatibility, but disable its
+			// inflation path. GSC emission is the only authorized block reward minter.
+			mintkeeper.MintFn(func(_ sdk.Context, _ *mintkeeper.Keeper) error { return nil }),
 			},
 		),
 	)
