@@ -42,6 +42,7 @@ import (
 
 	"github.com/aminumudassir2-droid/global-scholar-chain/chain/real/docs"
 	credentialmodulekeeper "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/keeper"
+	gscemissionkeeper "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/keeper"
 )
 
 const (
@@ -94,6 +95,7 @@ type App struct {
 	// simulation manager
 	sm               *module.SimulationManager
 	CredentialKeeper credentialmodulekeeper.Keeper
+	GSCEmissionKeeper gscemissionkeeper.Keeper
 }
 
 func init() {
@@ -171,6 +173,7 @@ func New(
 		&app.AuthzKeeper,
 		&app.ConsensusParamsKeeper,
 		&app.CredentialKeeper,
+		&app.GSCEmissionKeeper,
 	); err != nil {
 		panic(err)
 	}
