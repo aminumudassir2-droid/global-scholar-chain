@@ -186,7 +186,7 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 	require.NoError(t, err)
 	_, _, err = f.app.SimCheck(f.txConfig.TxEncoder(), tx)
 	require.Error(t, err, "an ordinary wallet must not be able to sign a message as the governance module account")
-	govAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
-	registerErr := f.keeper.RegisterIssuer(f.ctx, govAuthority, msg.IssuerId, issuerAddress)
-	require.NoError(t, registerErr, "rejected governance spoof must not register an issuer")
+	registered, stateErr := f.keeper.HasIssuer(f.ctx, msg.IssuerId)
+	require.NoError(t, stateErr)
+	require.False(t, registered, "rejected governance spoof must leave the issuer registry unchanged")
 }
