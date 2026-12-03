@@ -80,8 +80,9 @@ func (k Keeper) GetState(ctx context.Context) (State, error) {
 
 // ProcessBlock calculates and records one block's reward in consensus state.
 // Calling it twice for the same or an earlier height fails closed. This function
-// records the amount only; minting and distribution are deliberately separate
-// until the Cosmos SDK module integration is completed and tested.
+// records the amount atomically with the processed block height. The application
+// module performs the corresponding mint and fee-collector transfer in the same
+// block cache, so a failed block cannot commit only one side of the operation.
 func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error) {
 	state, err := k.GetState(ctx)
 	if err != nil {
