@@ -21,7 +21,7 @@ import (
 	vestingmodulev1 "cosmossdk.io/api/cosmos/vesting/module/v1"
 	"cosmossdk.io/depinject/appconfig"
 	"google.golang.org/protobuf/types/known/emptypb"
-	gscemissiontypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
+	gscemissionmodule "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module"
 	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/module"
 	credentialmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 	"github.com/cosmos/cosmos-sdk/runtime"
@@ -64,7 +64,7 @@ var (
 		{Account: authtypes.FeeCollectorName},
 		{Account: distrtypes.ModuleName},
 		{Account: minttypes.ModuleName, Permissions: []string{authtypes.Minter}},
-		{Account: gscemissiontypes.ModuleName, Permissions: []string{authtypes.Minter}},
+		{Account: gscemissionmodule.ModuleName, Permissions: []string{authtypes.Minter}},
 		{Account: stakingtypes.BondedPoolName, Permissions: []string{authtypes.Burner, stakingtypes.ModuleName}},
 		{Account: stakingtypes.NotBondedPoolName, Permissions: []string{authtypes.Burner, stakingtypes.ModuleName}},
 		{Account: stakingtypes.KeyRotationFeePoolName, Permissions: []string{authtypes.Burner}},
@@ -78,7 +78,7 @@ var (
 		authtypes.FeeCollectorName,
 		distrtypes.ModuleName,
 		minttypes.ModuleName,
-		gscemissiontypes.ModuleName,
+		gscemissionmodule.ModuleName,
 		stakingtypes.BondedPoolName,
 		stakingtypes.NotBondedPoolName,
 		// We allow the following module accounts to receive funds:
@@ -102,7 +102,7 @@ var (
 					// CanWithdrawInvariant invariant.
 					// NOTE: staking module is required if HistoricalEntries param > 0
 					BeginBlockers: []string{
-						gscemissiontypes.ModuleName,
+						gscemissionmodule.ModuleName,
 						distrtypes.ModuleName,
 						slashingtypes.ModuleName,
 						evidencetypes.ModuleName,
@@ -152,7 +152,7 @@ var (
 						icatypes.ModuleName,
 						// chain modules
 						credentialmoduletypes.ModuleName,
-						gscemissiontypes.ModuleName},
+						gscemissionmodule.ModuleName},
 				}),
 			},
 			{
@@ -233,7 +233,7 @@ var (
 				Config: appconfig.WrapAny(&credentialmoduletypes.Module{}),
 			},
 			{
-				Name:   gscemissiontypes.ModuleName,
+				Name:   gscemissionmodule.ModuleName,
 				Config: appconfig.WrapAny(&emptypb.Empty{}),
 			}},
 	})
