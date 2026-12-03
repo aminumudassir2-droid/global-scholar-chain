@@ -45,9 +45,16 @@ func NewKeeper(storeService corestore.KVStoreService) (Keeper, error) {
 	return k, nil
 }
 
-// Init installs the genesis schedule exactly once. It does not mint any coins.
+// Init installs a fresh genesis schedule exactly once. It does not mint coins.
 func (k Keeper) Init(ctx context.Context, params gscemission.Params) error {
-	if _, err := encodeState(State{Params: params}); err != nil {
+	return k.InitState(ctx, State{Params: params})
+}
+
+// InitState restores the complete consensus state exactly once, including
+// emitted rewards and the last processed height during state export/import.
+func (k Keeper) InitState(ctx context.Context, state State) error {
+	bz, err := encodeState(state)
+	if err != nil {
 		return err
 	}
 	exists, err := k.state.Has(ctx)
@@ -56,10 +63,6 @@ func (k Keeper) Init(ctx context.Context, params gscemission.Params) error {
 	}
 	if exists {
 		return ErrAlreadyInitialized
-	}
-	bz, err := encodeState(State{Params: params})
-	if err != nil {
-		return err
 	}
 	return k.state.Set(ctx, bz)
 }
@@ -87,7 +90,7 @@ func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error)
 	if err := validateBlockHeight(state.HasProcessedBlock, state.LastProcessedBlock, height); err != nil {
 		return 0, err
 	}
-	reward, err := state.Params.RewardForBlock(height, state.Emitted)
+	reward, err := state.Params.RewardForBlock(height-1, state.Emitted)
 	if err != nil {
 		return 0, err
 	}
