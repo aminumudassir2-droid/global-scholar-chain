@@ -6,20 +6,20 @@ import (
 	"io"
 	"testing"
 
-	"github.com/cosmos/cosmos-sdk/types/msgservice"
-	"github.com/cosmos/gogoproto/proto"
-	descriptor "github.com/cosmos/gogoproto/protoc-gen-gogo/descriptor"
+	msg "cosmossdk.io/api/cosmos/msg/v1"
+	googleproto "google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
 
 	"github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 )
 
 func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
-	// The SDK uses cosmos.msg.v1.signer annotations to derive the addresses
-	// that must sign a transaction. Keep these annotations covered by tests:
-	// handler unit tests alone do not exercise the transaction ante-handler.
+	// The SDK derives required transaction signers from cosmos.msg.v1.signer.
+	// Use the SDK's Google Protobuf extension descriptor, not the legacy gogo
+	// descriptor, when inspecting the generated file descriptor.
 	cases := []struct {
 		name    string
-		message proto.Message
+		message interface{ Descriptor() ([]byte, []int) }
 		signer  string
 	}{
 		{name: "MsgAttestCredential", message: &types.MsgAttestCredential{}, signer: "creator"},
@@ -29,7 +29,7 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			compressed, _ := tc.message.(interface{ Descriptor() ([]byte, []int) }).Descriptor()
+			compressed, _ := tc.message.Descriptor()
 			reader, err := gzip.NewReader(bytes.NewReader(compressed))
 			if err != nil {
 				t.Fatalf("open generated protobuf descriptor: %v", err)
@@ -42,8 +42,8 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 				t.Fatalf("close generated protobuf descriptor: %v", err)
 			}
 
-			var file descriptor.FileDescriptorProto
-			if err := proto.Unmarshal(raw, &file); err != nil {
+			var file descriptorpb.FileDescriptorProto
+			if err := googleproto.Unmarshal(raw, &file); err != nil {
 				t.Fatalf("decode generated protobuf descriptor: %v", err)
 			}
 
@@ -56,10 +56,7 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 				if message.GetOptions() == nil {
 					t.Fatal("message has no protobuf options")
 				}
-				value, err := proto.GetExtension(message.GetOptions(), msgservice.E_Signer)
-				if err != nil {
-					t.Fatalf("read cosmos.msg.v1.signer annotation: %v", err)
-				}
+				value := googleproto.GetExtension(message.GetOptions(), msg.E_Signer)
 				signers, ok := value.([]string)
 				if !ok {
 					t.Fatalf("signer annotation has unexpected type %T", value)
