@@ -101,7 +101,7 @@ func (am AppModule) InitGenesis(ctx sdk.Context, _ codec.JSONCodec, bz json.RawM
 		panic(err)
 	}
 	state := keeper.State{
-		gscemission.Params: gs.gscemission.Params,
+		Params: gs.Params,
 		Emitted: gs.Emitted,
 		LastProcessedBlock: gs.LastProcessedBlock,
 		HasProcessedBlock: gs.HasProcessedBlock,
