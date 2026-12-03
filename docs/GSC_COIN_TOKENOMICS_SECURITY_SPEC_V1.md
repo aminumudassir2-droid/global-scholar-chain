@@ -15,6 +15,8 @@ Status: Design draft only. This document does not authorize mainnet launch, publ
 - Founder allocation: 10% (2,100,000 GSC), unlocked at genesis; no cliff and no vesting lock.
 - Founder allocation is an ordinary balance and confers no special protocol, governance, minting, confiscation, validator, or upgrade authority.
 - Target block time: 5 seconds. This is a consensus target, not a guarantee that every block will arrive exactly five seconds apart.
+- Staking reward model: validator rewards are shared between the validator and its delegators according to stake and protocol rules; validator commission must be public and subject to protocol-enforced bounds. Exact split and bounds remain open.
+- Treasury custody: 4-of-7 multisig approval, with a 48-hour timelock before an approved treasury transfer can execute. This is a confirmed design requirement; signer identities, independence checks, key rotation, recovery, and emergency procedures remain to be specified.
 
 ## 2. Confirmed allocation
 
@@ -41,8 +43,9 @@ The initial reward and 20,000,000-block halving interval remain proposals and ar
 - final initial reward and halving interval;
 - whether the schedule's integer rounding dust is permanently unissued;
 - whether missed/unused rewards remain in the validator reserve;
-- distribution between proposer, participating validators, and delegators;
-- commission limits and minimum/maximum validator parameters.
+- exact reward formula among proposer, participating validators, and delegators;
+- commission minimum/maximum, maximum change per update, and update delay;
+- minimum/maximum validator parameters.
 
 The reward schedule must be proven to stay within the 10,500,000 GSC validator reserve under integer arithmetic. Any remainder that cannot be emitted exactly must remain unissued; it must never cause the hard cap or validator allocation to be exceeded.
 
@@ -72,19 +75,24 @@ The chain must enforce:
 7. No default Cosmos SDK inflationary mint configuration may run alongside GSC's fixed emission logic.
 8. State transitions must be deterministic across all validators.
 
-## 6. Wallet and authority security
+## 6. Wallet, treasury, and authority security
 
 - No administrator can debit arbitrary user accounts or rewrite balances.
 - No hidden master key or backdoor.
 - User signing keys remain user-controlled.
-- Treasury spending must use a separately designed multi-approval process; signer count, threshold, recovery, and timelock remain to be specified.
+- Treasury withdrawals must use a 4-of-7 multisig: at least four of seven authorized signers must approve a transaction.
+- An approved treasury withdrawal must observe a 48-hour timelock before execution, allowing public monitoring and a defined cancellation response for a detected compromise or invalid transaction.
+- The seven signers should be independent, with no single person controlling four keys. Signer selection, proof of independence, secure key storage, rotation, loss recovery, and the precise cancellation/emergency process must be designed and tested before treasury funds are deposited.
+- The multisig and timelock must be enforced by the chain or a rigorously verified on-chain custody contract/module, not merely by an informal promise.
 - Founder allocation is not a treasury and must not be stored under a protocol-controlled account.
 - Emergency controls, if any, must not allow arbitrary coin seizure or cap increases.
 
 ## 7. Validator and staking security
 
 - Validators operate with independent keys and infrastructure.
-- Define minimum self-bond, commission bounds, unbonding period, redelegation rules, downtime window, jail duration, and slashing fractions before testnet.
+- Validator rewards are shared with delegators according to their eligible stake and the finalized protocol reward formula.
+- Validator commission must be publicly visible, bounded by protocol-enforced minimum/maximum limits, and changes must follow a transparent delay/rate limit. Exact numeric limits are still open.
+- Define minimum self-bond, unbonding period, redelegation rules, downtime window, jail duration, and slashing fractions before testnet.
 - Prevent one operator from registering multiple identities to bypass concentration controls where feasible; disclose that identity/Sybil resistance cannot be guaranteed by protocol alone.
 - Test validator key compromise, double-signing, downtime, chain halt, and recovery procedures.
 - Staking rewards must be paid only from the defined validator reserve and/or existing transaction fees, never uncapped inflation.
@@ -112,18 +120,20 @@ A software upgrade can technically change application rules if validators adopt 
 - No inflation module minting outside GSC emission.
 - Founder genesis balance is unlocked and ordinary.
 - No arbitrary user balance debit or privileged transfer.
-- Treasury multi-approval and timelock tests.
-- Validator slashing, jail, unbonding, redelegation, and reward distribution tests.
+- Treasury 4-of-7 approval enforcement, rejection with fewer than four signatures, and 48-hour timelock enforcement.
+- Treasury signer rotation, recovery, and cancellation/emergency path tests.
+- Validator slashing, jail, unbonding, redelegation, commission bounds/change delay, and reward distribution tests.
 - Multi-validator deterministic state and restart/replay tests.
 - Fuzz/property tests for all mint and supply transitions.
 
 ## 10. Items still open — do not hardcode yet
 
 - Final initial validator reward and halving interval.
-- Validator/delegator reward split and commission rules.
-- Treasury custody threshold, signer roles, and timelock.
+- Exact validator/delegator reward formula and numeric commission limits.
+- Treasury signer identities, independence process, key rotation/recovery, and emergency cancellation procedure.
 - Transaction fee split or burn policy.
 - Community and ecosystem release schedules.
+- Validator minimum self-bond, unbonding, downtime, jail, and slashing parameters.
 - Legal/regulatory review for Nigeria and any target jurisdictions.
 - External security audit and public testnet results.
 
