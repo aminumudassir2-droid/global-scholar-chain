@@ -17,6 +17,7 @@ var (
 	ErrAlreadyInitialized = errors.New("GSC emission state is already initialized")
 	ErrNotInitialized    = errors.New("GSC emission state is not initialized")
 	ErrBlockAlreadyProcessed = errors.New("GSC emission block has already been processed")
+	ErrUnexpectedBlockHeight = errors.New("GSC emission block height is not sequential")
 	ErrInvalidState      = errors.New("invalid GSC emission state encoding")
 )
 
@@ -83,8 +84,17 @@ func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error)
 	if err != nil {
 		return 0, err
 	}
-	if state.HasProcessedBlock && height <= state.LastProcessedBlock {
-		return 0, ErrBlockAlreadyProcessed
+	if state.HasProcessedBlock {
+		if height <= state.LastProcessedBlock {
+			return 0, ErrBlockAlreadyProcessed
+		}
+		if height != state.LastProcessedBlock+1 {
+			return 0, ErrUnexpectedBlockHeight
+		}
+	} else if height != 1 {
+		// The schedule starts at block 1. Refuse to skip early rewards or
+		// accidentally start the emission clock at an arbitrary height.
+		return 0, ErrUnexpectedBlockHeight
 	}
 	reward, err := state.Params.RewardForBlock(height, state.Emitted)
 	if err != nil {
@@ -107,8 +117,11 @@ func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error)
 }
 
 func encodeState(state State) ([]byte, error) {
-	if state.Params.InitialReward == 0 || state.Params.HalvingInterval == 0 || state.Params.Reserve == 0 || state.Emitted > state.Params.Reserve {
+	if state.Params.InitialReward == 0 || state.Params.HalvingInterval == 0 || state.Params.Reserve == 0 {
 		return nil, gscemission.ErrInvalidParams
+	}
+	if state.Emitted > state.Params.Reserve {
+		return nil, ErrInvalidState
 	}
 	bz := make([]byte, stateEncodingSize)
 	bz[0] = 1 // encoding version
