@@ -50,7 +50,7 @@ func (gs GenesisState) Validate() error {
 	if _, err := gs.Params.RewardForBlock(0, gs.Emitted); err != nil {
 		return fmt.Errorf("invalid GSC emission genesis: %w", err)
 	}
-	if gs.Emitted > gs.gscemission.Params.Reserve {
+	if gs.Emitted > gs.Params.Reserve {
 		return gscemission.ErrReserveExceeded
 	}
 	if gs.HasProcessedBlock != (gs.LastProcessedBlock > 0) {
@@ -117,7 +117,7 @@ func (am AppModule) ExportGenesis(ctx sdk.Context, _ codec.JSONCodec) json.RawMe
 		panic(fmt.Errorf("export GSC emission state: %w", err))
 	}
 	gs := GenesisState{
-		gscemission.Params: state.Params,
+		Params: state.Params,
 		Emitted: state.Emitted,
 		LastProcessedBlock: state.LastProcessedBlock,
 		HasProcessedBlock: state.HasProcessedBlock,
