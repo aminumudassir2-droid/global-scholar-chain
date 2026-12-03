@@ -116,8 +116,8 @@ func AppConfig() depinject.Config {
 				genutiltypes.ModuleName: genutil.NewAppModuleBasic(genutiltypes.DefaultMessageValidator),
 			// Keep the SDK mint module registered for compatibility, but disable its
 			// inflation path. GSC emission is the only authorized block reward minter.
-			mintkeeper.MintFn(func(_ sdk.Context, _ *mintkeeper.Keeper) error { return nil }),
 			},
+			mintkeeper.MintFn(func(_ sdk.Context, _ *mintkeeper.Keeper) error { return nil }),
 		),
 	)
 }
