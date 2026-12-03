@@ -76,7 +76,6 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NoError(t, credentialKeeper.RegisterIssuer(ctx, governanceAuthority, "university-test", issuerAddress))
 	_, err = baseApp.Commit()
 	require.NoError(t, err, "commit test issuer registration before simulating signed transactions")
-	ctx = baseApp.NewContext(false)
 
 	return &txAuthFixture{
 		app: baseApp, txConfig: txConfig, keeper: credentialKeeper,
