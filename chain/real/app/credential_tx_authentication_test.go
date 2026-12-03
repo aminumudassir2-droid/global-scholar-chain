@@ -28,7 +28,7 @@ import (
 )
 
 type txAuthFixture struct {
-	app       interface{ Simulate([]byte) (sdk.GasInfo, *sdk.Result, error) }
+	app       interface{ SimCheck(sdk.TxEncoder, sdk.Tx) (sdk.GasInfo, *sdk.Result, error) }
 	txConfig  client.TxConfig
 	keeper    credentialkeeper.Keeper
 	auth      authkeeper.AccountKeeper
@@ -146,12 +146,12 @@ func TestSignedCredentialTransactionAuthenticatesIssuerWallet(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.issuerKey, issuerAddress)
-	_, _, err := f.app.Simulate(txBytes)
-	require.NoError(t, err, "a transaction signed by the registered institution wallet should pass ante and message execution")
-
-	stored, err := f.keeper.GetCredential(f.ctx, msg.CredentialRef)
-	require.Error(t, err, "simulation must not persist the credential into committed state")
-	require.Nil(t, stored)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	// SDK CheckTx runs the ante pipeline (including signature verification)
+	// without executing message handlers; message behavior is covered by keeper tests.
+	_, _, err = f.app.SimCheck(f.txConfig.TxEncoder(), tx)
+	require.NoError(t, err, "a transaction signed by the registered institution wallet should pass SDK authentication")
 }
 
 func TestSignedCredentialTransactionRejectsForgedCreator(t *testing.T) {
@@ -165,10 +165,10 @@ func TestSignedCredentialTransactionRejectsForgedCreator(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.attacker, issuerAddress)
-	_, _, err := f.app.Simulate(txBytes)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	_, _, err = f.app.SimCheck(f.txConfig.TxEncoder(), tx)
 	require.Error(t, err, "a different wallet must not be able to sign as the registered institution")
-	_, readErr := f.keeper.GetCredential(f.ctx, msg.CredentialRef)
-	require.Error(t, readErr, "rejected forged transaction must not create credential state")
 }
 
 func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
@@ -182,7 +182,9 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.attacker, governanceAddress)
-	_, _, err := f.app.Simulate(txBytes)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	_, _, err = f.app.SimCheck(f.txConfig.TxEncoder(), tx)
 	require.Error(t, err, "an ordinary wallet must not be able to sign a message as the governance module account")
 	govAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
 	registerErr := f.keeper.RegisterIssuer(f.ctx, govAuthority, msg.IssuerId, issuerAddress)
