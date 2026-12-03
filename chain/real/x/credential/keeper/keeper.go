@@ -91,6 +91,11 @@ func (k Keeper) GetCredential(ctx context.Context, credentialRef string) ([]byte
 	return k.records.Get(ctx, credentialRef)
 }
 
+// HasIssuer reports whether an issuer ID has been registered.
+func (k Keeper) HasIssuer(ctx context.Context, issuerID string) (bool, error) {
+	return k.issuerSigners.Has(ctx, issuerID)
+}
+
 func (k Keeper) issuerSigner(ctx context.Context, issuerID string) ([]byte, error) {
 	return k.issuerSigners.Get(ctx, issuerID)
 }
