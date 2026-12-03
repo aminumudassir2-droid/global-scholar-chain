@@ -4,7 +4,6 @@ import (
 	"context"
 	"testing"
 
-	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	dbm "github.com/cosmos/cosmos-db"
 	sdkmath "cosmossdk.io/math"
 	"github.com/stretchr/testify/require"
@@ -70,7 +69,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NotNil(t, txConfig)
 	require.NotNil(t, accountKeeper)
 
-	ctx := baseApp.NewContext(false, cmtproto.Header{ChainID: testChainID, Height: 1})
+	ctx := baseApp.NewContext(false)
 	issuerAddress := sdk.AccAddress(issuerKey.PubKey().Address()).String()
 	governanceAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
 	require.NoError(t, credentialKeeper.RegisterIssuer(ctx, governanceAuthority, "university-test", issuerAddress))
