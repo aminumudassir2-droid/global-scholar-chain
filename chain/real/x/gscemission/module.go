@@ -146,7 +146,6 @@ func (am AppModule) BeginBlock(ctx context.Context) error {
 	}
 
 	supply := am.bankKeeper.GetSupply(ctx, BaseDenom)
-	nextSupply := supply.Amount.Add(math.NewIntFromUint64(reward))
 	if err := checkSupplyCap(supply.Amount, reward); err != nil {
 		return err
 	}
