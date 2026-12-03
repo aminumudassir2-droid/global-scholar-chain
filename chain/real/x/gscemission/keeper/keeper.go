@@ -111,10 +111,12 @@ func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error)
 }
 
 func encodeState(state State) ([]byte, error) {
-	if state.Params.InitialReward == 0 || state.Params.HalvingInterval == 0 || state.Params.Reserve == 0 {
+	if state.Params.InitialReward == 0 || state.Params.HalvingInterval == 0 || state.Params.Reserve == 0 || state.Params.Reserve > gscemission.MaximumSupply {
 		return nil, gscemission.ErrInvalidParams
 	}
-	if state.Emitted > state.Params.Reserve {
+	if state.Emitted > state.Params.Reserve ||
+		state.HasProcessedBlock != (state.LastProcessedBlock > 0) ||
+		(!state.HasProcessedBlock && state.Emitted != 0) {
 		return nil, ErrInvalidState
 	}
 	bz := make([]byte, stateEncodingSize)
