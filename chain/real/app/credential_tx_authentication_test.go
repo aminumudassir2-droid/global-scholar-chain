@@ -25,12 +25,14 @@ import (
 	authsign "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
+	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 )
 
 type txAuthFixture struct {
 	app       interface{ SimCheck(sdk.TxEncoder, sdk.Tx) (sdk.GasInfo, *sdk.Result, error) }
 	txConfig  client.TxConfig
 	keeper    credentialkeeper.Keeper
+	gov       *govkeeper.Keeper
 	auth      authkeeper.AccountKeeper
 	ctx       sdk.Context
 	issuerKey *secp256k1.PrivKey
@@ -61,6 +63,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	var credentialKeeper credentialkeeper.Keeper
 	var accountKeeper authkeeper.AccountKeeper
 	var bankKeeper bankkeeper.Keeper
+	var governanceKeeper *govkeeper.Keeper
 	var anteErr error
 	startup.BaseAppOption = func(baseApp *baseapp.BaseApp) {
 		anteErr = configureAnteHandler(baseApp, accountKeeper, bankKeeper, txConfig)
@@ -72,12 +75,14 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 		&credentialKeeper,
 		&accountKeeper,
 		&bankKeeper,
+		&governanceKeeper,
 	)
 	require.NoError(t, err)
 	require.NotNil(t, baseApp)
 	require.NotNil(t, txConfig)
 	require.NotNil(t, accountKeeper)
 	require.NotNil(t, bankKeeper)
+	require.NotNil(t, governanceKeeper)
 	require.NoError(t, anteErr, "configure production SDK ante handler before app is sealed")
 
 	_, err = baseApp.Commit()
@@ -88,7 +93,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NoError(t, credentialKeeper.RegisterIssuer(ctx, governanceAuthority, "university-test", issuerAddress))
 
 	return &txAuthFixture{
-		app: baseApp, txConfig: txConfig, keeper: credentialKeeper,
+		app: baseApp, txConfig: txConfig, keeper: credentialKeeper, gov: governanceKeeper,
 		auth: accountKeeper, ctx: ctx, issuerKey: issuerKey, attacker: attackerKey,
 	}
 }
@@ -189,4 +194,40 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 	registered, stateErr := f.keeper.HasIssuer(f.ctx, msg.IssuerId)
 	require.NoError(t, stateErr)
 	require.False(t, registered, "rejected governance spoof must leave the issuer registry unchanged")
+}
+
+
+// TestGovernanceCanAdmitIssuerRegistrationProposal verifies that issuer
+// registration is accepted as governance proposal content with the governance
+// module account as its declared authority. Submitting the proposal must not
+// itself register the issuer; execution is deferred until the voting process
+// passes and the governance end blocker executes the proposal messages.
+func TestGovernanceCanAdmitIssuerRegistrationProposal(t *testing.T) {
+	f := newTxAuthFixture(t)
+	governanceAddress := authtypes.NewModuleAddress(govtypes.ModuleName).String()
+	issuerAddress := sdk.AccAddress(f.issuerKey.PubKey().Address()).String()
+	const issuerID = "proposal-university"
+
+	msg := &credentialtypes.MsgRegisterIssuer{
+		Authority:     governanceAddress,
+		IssuerId:      issuerID,
+		SignerAddress: issuerAddress,
+	}
+
+	proposal, err := f.gov.SubmitProposal(
+		f.ctx,
+		[]sdk.Msg{msg},
+		"",
+		"Register a verified university issuer",
+		"Authorize the university wallet to attest credential proofs.",
+		sdk.AccAddress(f.issuerKey.PubKey().Address()),
+		false,
+	)
+	require.NoError(t, err, "governance should accept a correctly-authorized issuer registration message")
+	require.NotZero(t, proposal.Id)
+	require.Equal(t, govtypes.ProposalStatus_PROPOSAL_STATUS_DEPOSIT_PERIOD, proposal.Status)
+
+	registered, err := f.keeper.HasIssuer(f.ctx, issuerID)
+	require.NoError(t, err)
+	require.False(t, registered, "proposal submission alone must not register an issuer before approval and execution")
 }
