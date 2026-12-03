@@ -13,7 +13,7 @@ func TestDefaultGenesisUsesApprovedTestnetSchedule(t *testing.T) {
 	if err := gs.Validate(); err != nil {
 		t.Fatalf("default genesis is invalid: %v", err)
 	}
-	if gs.Params != ApprovedTestnetParams() {
+	if gs.Params != gscemission.ApprovedTestnetParams() {
 		t.Fatalf("default genesis params = %+v, want approved testnet params", gs.Params)
 	}
 }
