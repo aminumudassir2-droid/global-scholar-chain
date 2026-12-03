@@ -110,7 +110,14 @@ jobs:
             test -f "$NODE_HOME/config/config.toml"
             test -f "$NODE_HOME/config/genesis.json"
             test -f "$NODE_HOME/config/priv_validator_key.json"
-            echo "Prepared validator${index}"
+            # Each local CometBFT node needs a distinct profiling port.
+            PPROF_PORT=$((6060 + index))
+            if grep -q '^pprof_laddr = ' "$NODE_HOME/config/config.toml"; then
+              sed -i "s|^pprof_laddr = .*|pprof_laddr = \"127.0.0.1:${PPROF_PORT}\"|" "$NODE_HOME/config/config.toml"
+            else
+              echo "pprof_laddr = \"127.0.0.1:${PPROF_PORT}\"" >> "$NODE_HOME/config/config.toml"
+            fi
+            echo "Prepared validator${index} with pprof port ${PPROF_PORT}"
           done
 
       - name: Start all four local validators and verify committed blocks
