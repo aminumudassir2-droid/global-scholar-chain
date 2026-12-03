@@ -183,22 +183,10 @@ func New(
 	// build app
 	app.App = appBuilder.Build(db, baseAppOptions...)
 
-	// Every transaction must pass the SDK authentication and signature checks
-	// before any message handler is allowed to mutate chain state.
-	anteHandler, err := ante.NewAnteHandler(ante.HandlerOptions{
-		AccountKeeper:   app.AuthKeeper,
-		BankKeeper:      app.BankKeeper,
-		SignModeHandler: app.txConfig.SignModeHandler(),
-		SigGasConsumer:  ante.DefaultSigVerificationGasConsumer,
-		SigVerifyOptions: []ante.SigVerificationDecoratorOption{
-			ante.WithUnorderedTxGasCost(ante.DefaultUnorderedTxGasCost),
-			ante.WithMaxUnorderedTxTimeoutDuration(ante.DefaultMaxTimeoutDuration),
-		},
-	})
-	if err != nil {
+	// Configure transaction authentication before the app is loaded.
+	if err := configureAnteHandler(app.BaseApp, app.AuthKeeper, app.BankKeeper, app.txConfig); err != nil {
 		panic(err)
 	}
-	app.SetAnteHandler(anteHandler)
 
 	// register legacy modules
 	if err := app.registerIBCModules(appOpts); err != nil {
