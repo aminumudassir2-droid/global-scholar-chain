@@ -84,17 +84,8 @@ func (k Keeper) ProcessBlock(ctx context.Context, height uint64) (uint64, error)
 	if err != nil {
 		return 0, err
 	}
-	if state.HasProcessedBlock {
-		if height <= state.LastProcessedBlock {
-			return 0, ErrBlockAlreadyProcessed
-		}
-		if height != state.LastProcessedBlock+1 {
-			return 0, ErrUnexpectedBlockHeight
-		}
-	} else if height != 1 {
-		// The schedule starts at block 1. Refuse to skip early rewards or
-		// accidentally start the emission clock at an arbitrary height.
-		return 0, ErrUnexpectedBlockHeight
+	if err := validateBlockHeight(state.HasProcessedBlock, state.LastProcessedBlock, height); err != nil {
+		return 0, err
 	}
 	reward, err := state.Params.RewardForBlock(height, state.Emitted)
 	if err != nil {
@@ -154,4 +145,20 @@ func decodeState(bz []byte) (State, error) {
 		return State{}, ErrInvalidState
 	}
 	return state, nil
+}
+
+func validateBlockHeight(hasProcessed bool, lastHeight, height uint64) error {
+	if !hasProcessed {
+		if height != 1 {
+			return ErrUnexpectedBlockHeight
+		}
+		return nil
+	}
+	if height <= lastHeight {
+		return ErrBlockAlreadyProcessed
+	}
+	if lastHeight == ^uint64(0) || height != lastHeight+1 {
+		return ErrUnexpectedBlockHeight
+	}
+	return nil
 }
