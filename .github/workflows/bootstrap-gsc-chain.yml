@@ -46,12 +46,6 @@ jobs:
           fi
           test -f real/go.mod
 
-      - name: Align OpenTelemetry dependencies
-        working-directory: chain/real
-        run: |
-          go get go.opentelemetry.io/otel/log@v0.20.0
-          go get connectrpc.com/otelconnect@v0.10.0
-
       - name: Confirm the original credential transaction is present
         working-directory: chain
         run: |
