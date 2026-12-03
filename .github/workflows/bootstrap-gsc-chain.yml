@@ -132,6 +132,8 @@ jobs:
             NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
             RPC_ADDR="$(awk 'index($0, "[rpc]") == 1 {inside=1; next} substr($0,1,1) == "[" {inside=0} inside && /^laddr = / {gsub(/"/,"",$3); print $3; exit}' "$NODE_HOME/config/config.toml")"
             test -n "$RPC_ADDR"
+            # CometBFT config uses tcp://, while curl requires http://.
+            RPC_ADDR="${RPC_ADDR/tcp:\/\//http:\/\/}"
             "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$RUNNER_TEMP/gsc-validator${index}.log" 2>&1 &
             PIDS+=("$!")
             HOMES+=("$NODE_HOME")
