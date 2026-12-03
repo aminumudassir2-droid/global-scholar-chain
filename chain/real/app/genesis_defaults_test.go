@@ -4,20 +4,11 @@ import (
 	"encoding/json"
 	"testing"
 
-	govv1 "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	"github.com/stretchr/testify/require"
 )
 
-func TestApplyGSCGenesisDefaultsSetsGovernanceThreshold(t *testing.T) {
-	govState := govv1.DefaultGenesisState()
-	govJSON, err := json.Marshal(govState)
-	require.NoError(t, err)
-
-	appJSON, err := json.Marshal(map[string]json.RawMessage{
-		"auth": json.RawMessage(`{}`),
-		"gov":  govJSON,
-	})
-	require.NoError(t, err)
+func TestApplyGSCGenesisDefaultsSetsGovernanceThresholdAndPreservesUint64Strings(t *testing.T) {
+	appJSON := []byte(`{"auth":{},"gov":{"starting_proposal_id":"1","params":{"threshold":"0.5","min_deposit":[{"denom":"stake","amount":"1"}]}}}`)
 
 	updated, err := applyGSCGenesisDefaults(appJSON)
 	require.NoError(t, err)
@@ -25,9 +16,14 @@ func TestApplyGSCGenesisDefaultsSetsGovernanceThreshold(t *testing.T) {
 	var state map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal(updated, &state))
 
-	var updatedGov govv1.GenesisState
-	require.NoError(t, json.Unmarshal(state["gov"], &updatedGov))
-	require.Equal(t, "0.67", updatedGov.Params.Threshold)
+	var govState map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(state["gov"], &govState))
+	require.JSONEq(t, `"1"`, string(govState["starting_proposal_id"]))
+
+	var params map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(govState["params"], &params))
+	require.JSONEq(t, `"0.67"`, string(params["threshold"]))
+	require.JSONEq(t, `[{"denom":"stake","amount":"1"}]`, string(params["min_deposit"]))
 }
 
 func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceState(t *testing.T) {
@@ -36,8 +32,7 @@ func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceState(t *testing.T) {
 }
 
 func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceParams(t *testing.T) {
-	// Protobuf JSON encodes uint64 fields as JSON numbers, not strings.
-	appJSON := []byte(`{"gov":{"starting_proposal_id":1}}`)
+	appJSON := []byte(`{"gov":{"starting_proposal_id":"1"}}`)
 	_, err := applyGSCGenesisDefaults(appJSON)
 	require.ErrorContains(t, err, "missing params")
 }
