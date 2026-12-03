@@ -283,3 +283,76 @@ func TestGovernanceProposalRegistersIssuerOnlyAfterVotePasses(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, registered, "the issuer should be registered only after successful governance execution")
 }
+
+func TestGovernanceRejectsIssuerRegistrationWhenValidatorVotesNo(t *testing.T) {
+	f := newTxAuthFixture(t)
+	governanceAddress := authtypes.NewModuleAddress(govtypes.ModuleName).String()
+	issuerAccount := sdk.AccAddress(f.issuerKey.PubKey().Address())
+	issuerAddress := issuerAccount.String()
+	const issuerID = "rejected-proposal-university"
+
+	// Create a test-only validator backed by the fixture's funded issuer account.
+	consensusKey := ed25519.GenPrivKey()
+	selfBond := sdk.NewCoin(sdk.DefaultBondDenom, sdk.TokensFromConsensusPower(10, sdk.DefaultPowerReduction))
+	createValidatorMsg, err := stakingtypes.NewMsgCreateValidator(
+		sdk.ValAddress(issuerAccount).String(),
+		consensusKey.PubKey(),
+		selfBond,
+		stakingtypes.Description{Moniker: "GSC governance test"},
+		stakingtypes.NewCommissionRates(sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec()),
+		sdkmath.OneInt(),
+	)
+	require.NoError(t, err)
+	_, err = stakingkeeper.NewMsgServerImpl(f.staking).CreateValidator(f.ctx, createValidatorMsg)
+	require.NoError(t, err)
+	_, err = f.staking.EndBlocker(f.ctx)
+	require.NoError(t, err, "the test validator must become active before voting")
+
+	msg := &credentialtypes.MsgRegisterIssuer{
+		Authority:     governanceAddress,
+		IssuerId:      issuerID,
+		SignerAddress: issuerAddress,
+	}
+	proposal, err := f.gov.SubmitProposal(
+		f.ctx,
+		[]sdk.Msg{msg},
+		"",
+		"Register an unapproved university issuer",
+		"This proposal must be rejected by validator governance.",
+		issuerAccount,
+		false,
+	)
+	require.NoError(t, err, "governance should accept a correctly-authorized issuer registration message")
+	require.NotZero(t, proposal.Id)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_DEPOSIT_PERIOD, proposal.Status)
+
+	registered, err := f.keeper.HasIssuer(f.ctx, issuerID)
+	require.NoError(t, err)
+	require.False(t, registered, "proposal submission alone must not register an issuer")
+
+	params, err := f.gov.Params.Get(f.ctx)
+	require.NoError(t, err)
+	govMsgServer := govkeeper.NewMsgServerImpl(f.gov)
+	_, err = govMsgServer.Deposit(f.ctx, govv1types.NewMsgDeposit(issuerAccount, proposal.Id, params.MinDeposit))
+	require.NoError(t, err, "the minimum deposit should move the proposal into voting")
+
+	proposal, err = f.gov.Proposals.Get(f.ctx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_VOTING_PERIOD, proposal.Status)
+
+	err = f.gov.AddVote(f.ctx, proposal.Id, issuerAccount, govv1types.NewNonSplitVoteOption(govv1types.OptionNo), "")
+	require.NoError(t, err, "the active validator should be able to vote yes")
+
+	newHeader := f.ctx.BlockHeader()
+	newHeader.Time = newHeader.Time.Add(*params.MaxDepositPeriod).Add(*params.VotingPeriod).Add(time.Second)
+	votingEndCtx := f.ctx.WithBlockHeader(newHeader)
+	require.NoError(t, govmodule.EndBlocker(votingEndCtx, f.gov), "governance end blocker should execute a passed proposal")
+
+	proposal, err = f.gov.Proposals.Get(votingEndCtx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_PASSED, proposal.Status)
+
+	registered, err = f.keeper.HasIssuer(votingEndCtx, issuerID)
+	require.NoError(t, err)
+	require.False(t, registered, "a rejected governance proposal must never register the issuer")
+}
