@@ -1,26 +1,51 @@
 // Package gscemission contains deterministic fixed-supply reward arithmetic.
-// It is deliberately not wired into the application until the chain's emission
-// parameters and state-transition design are approved and integration-tested.
+// The approved parameters below are for testnet configuration only. This package
+// is not yet wired into the application minting or staking lifecycle.
 package gscemission
 
 import "errors"
 
+const (
+	// UgscPerGSC is the number of base-denomination units in one GSC.
+	UgscPerGSC uint64 = 100_000_000
+
+	// TestnetInitialReward is 0.2625 GSC per block, expressed in ugsc.
+	TestnetInitialReward uint64 = 26_250_000
+
+	// TestnetHalvingInterval schedules a reward halving every 20 million blocks.
+	TestnetHalvingInterval uint64 = 20_000_000
+
+	// ValidatorRewardReserve is 50% of the 21 million GSC maximum supply.
+	ValidatorRewardReserve uint64 = 10_500_000 * UgscPerGSC
+)
+
 var (
-	ErrInvalidParams = errors.New("invalid GSC emission parameters")
+	ErrInvalidParams   = errors.New("invalid GSC emission parameters")
 	ErrReserveExceeded = errors.New("emitted rewards exceed the configured reserve")
 )
 
 // Params are denominated in the chain's smallest unit (ugsc).
 type Params struct {
-	InitialReward  uint64
+	InitialReward   uint64
 	HalvingInterval uint64
-	Reserve        uint64
+	Reserve         uint64
+}
+
+// ApprovedTestnetParams returns the community-approved initial testnet schedule.
+// These values must not be treated as a mainnet genesis configuration until a
+// separate mainnet launch review and genesis approval have been completed.
+func ApprovedTestnetParams() Params {
+	return Params{
+		InitialReward:   TestnetInitialReward,
+		HalvingInterval: TestnetHalvingInterval,
+		Reserve:         ValidatorRewardReserve,
+	}
 }
 
 // RewardForBlock returns the scheduled reward for a zero-based block height,
 // capped by the unissued reserve. The caller must pass the consensus-stored
 // cumulative amount already emitted; callers must update that amount atomically
-// with minting in the same block.
+// with minting in the same block. This helper alone does not enforce that rule.
 func (p Params) RewardForBlock(block, emitted uint64) (uint64, error) {
 	if p.InitialReward == 0 || p.HalvingInterval == 0 || p.Reserve == 0 {
 		return 0, ErrInvalidParams
