@@ -55,3 +55,21 @@ Issuer registration must be exercised through the chain's supported governance e
 The test suite must separately prove that an ordinary account cannot impersonate the governance module account by putting its address in MsgRegisterIssuer.authority. The message's declared signer metadata and SDK transaction authentication must reject that attempt before state changes.
 
 Credential attestation is different: the registered institution signer is an ordinary account and must submit a normal transaction signed by its own test key.
+
+## Cosmos SDK v0.55 governance behavior confirmed
+
+The GSC application pins Cosmos SDK v0.55.0. In that SDK version, the governance keeper's proposal submission path checks every embedded proposal message with `GetMsgV1Signers` and requires the governance module account to be the **only** signer. It also requires a registered message-service handler for the message.
+
+Therefore the intended issuer-registration flow is:
+
+1. An ordinary proposer submits a governance proposal containing `MsgRegisterIssuer`. The proposer signs the outer proposal transaction with their own wallet.
+2. The proposal message declares `authority` as its signer, and that address must resolve to the governance module account.
+3. Governance processes the proposal and, if approved, executes the embedded message through the governance execution path. No private key is created for the governance module account.
+4. A normal direct transaction attempting to submit `MsgRegisterIssuer` from an unrelated wallet must fail SDK signer authentication; merely placing the governance module address in the message body does not give that wallet governance authority.
+
+The integration test must cover both sides of this boundary:
+- **Direct transaction rejection:** ordinary ephemeral wallet signs a direct `MsgRegisterIssuer` transaction while the message names the governance module address. Assert transaction rejection and assert the issuer registry remains unchanged.
+- **Governance proposal acceptance/execution:** ordinary ephemeral proposer signs a proposal containing the same `MsgRegisterIssuer` message; test the proposal approval/execution path using the SDK's governance keeper/module. Assert that the issuer registry changes only after successful governance execution.
+- **Institution attestation:** after registration, the institution's ephemeral wallet signs a normal `MsgAttestCredential` transaction. Assert success. A different ephemeral wallet must fail even if it copies the institution address into the message body.
+
+This SDK-specific behavior was checked against the pinned v0.55.0 governance keeper implementation. It is an implementation constraint for the tests, not evidence that GSC's end-to-end tests have already passed.
