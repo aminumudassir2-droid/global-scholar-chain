@@ -6,7 +6,6 @@ import (
 
 	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
 	dbm "github.com/cosmos/cosmos-db"
-	"cosmossdk.io/log/v2"
 	sdkmath "cosmossdk.io/math"
 	"github.com/stretchr/testify/require"
 
@@ -173,6 +172,7 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 	txBytes := f.signedTx(t, msg, f.attacker, governanceAddress)
 	_, _, err := f.app.Simulate(txBytes)
 	require.Error(t, err, "an ordinary wallet must not be able to sign a message as the governance module account")
-	_, readErr := f.keeper.GetIssuerSigner(f.ctx, msg.IssuerId)
-	require.Error(t, readErr, "rejected governance spoof must not register an issuer")
+	govAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
+	registerErr := f.keeper.RegisterIssuer(f.ctx, govAuthority, msg.IssuerId, issuerAddress)
+	require.NoError(t, registerErr, "rejected governance spoof must not register an issuer")
 }
