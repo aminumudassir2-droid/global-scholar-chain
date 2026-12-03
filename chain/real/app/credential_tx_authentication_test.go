@@ -408,6 +408,10 @@ func TestGovernanceRequiresValidatorMajorityToRegisterIssuer(t *testing.T) {
 
 	params, err := f.gov.Params.Get(f.ctx)
 	require.NoError(t, err)
+	// The SDK default threshold is 50%, which permits a 50/50 tie to pass.
+	// GSC requires a supermajority for issuer governance changes.
+	params.Threshold = "0.67"
+	require.NoError(t, f.gov.Params.Set(f.ctx, params))
 	govMsgServer := govkeeper.NewMsgServerImpl(f.gov)
 	_, err = govMsgServer.Deposit(f.ctx, govv1types.NewMsgDeposit(issuerAccount, proposal.Id, params.MinDeposit))
 	require.NoError(t, err, "the minimum deposit should move the proposal into voting")
