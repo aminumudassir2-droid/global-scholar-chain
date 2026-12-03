@@ -4,6 +4,9 @@ import (
 	"context"
 	"testing"
 
+	"cosmossdk.io/depinject"
+	"cosmossdk.io/log/v2"
+
 	dbm "github.com/cosmos/cosmos-db"
 	sdkmath "cosmossdk.io/math"
 	"github.com/stretchr/testify/require"
@@ -21,8 +24,6 @@ import (
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
 )
-
-const testChainID = "gsc-signed-tx-test"
 
 type txAuthFixture struct {
 	app       interface{ Simulate([]byte) (sdk.GasInfo, *sdk.Result, error) }
@@ -58,7 +59,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	var credentialKeeper credentialkeeper.Keeper
 	var accountKeeper authkeeper.AccountKeeper
 	baseApp, err := sims.SetupWithConfiguration(
-		gscapp.AppConfig(),
+		depinject.Configs(gscapp.AppConfig(), depinject.Supply(log.NewNopLogger())),
 		startup,
 		&txConfig,
 		&credentialKeeper,
@@ -103,7 +104,7 @@ func (f *txAuthFixture) signedTx(t *testing.T, msg sdk.Msg, key *secp256k1.PrivK
 
 	signerData := authsign.SignerData{
 		Address: expectedSigner,
-		ChainID: testChainID,
+		ChainID: f.ctx.ChainID(),
 		AccountNumber: 0,
 		Sequence: 0,
 		PubKey: key.PubKey(),
