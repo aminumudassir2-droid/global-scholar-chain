@@ -20,7 +20,7 @@ import (
 	upgrademodulev1 "cosmossdk.io/api/cosmos/upgrade/module/v1"
 	vestingmodulev1 "cosmossdk.io/api/cosmos/vesting/module/v1"
 	"cosmossdk.io/depinject/appconfig"
-	"google.golang.org/protobuf/types/known/emptypb"
+	gscemissionmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module/types"
 	gscemissionmodule "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module"
 	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/module"
 	credentialmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
@@ -234,7 +234,7 @@ var (
 			},
 			{
 				Name:   gscemissionmodule.ModuleName,
-				Config: appconfig.WrapAny(&emptypb.Empty{}),
+				Config: appconfig.WrapAny(&gscemissionmoduletypes.Module{}),
 			}},
 	})
 )
