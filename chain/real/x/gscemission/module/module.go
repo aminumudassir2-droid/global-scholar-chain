@@ -81,12 +81,16 @@ func (AppModule) RegisterGRPCGatewayRoutes(client.Context, *runtime.ServeMux) {}
 func (AppModule) RegisterServices(grpc.ServiceRegistrar) error { return nil }
 
 func (am AppModule) DefaultGenesis(codec.JSONCodec) json.RawMessage {
-	return am.cdc.MustMarshalJSON(DefaultGenesis())
+	bz, err := json.Marshal(DefaultGenesis())
+	if err != nil {
+		panic(fmt.Errorf("marshal GSC emission default genesis: %w", err))
+	}
+	return bz
 }
 
 func (am AppModule) ValidateGenesis(_ codec.JSONCodec, _ client.TxEncodingConfig, bz json.RawMessage) error {
 	var gs GenesisState
-	if err := am.cdc.UnmarshalJSON(bz, &gs); err != nil {
+	if err := json.Unmarshal(bz, &gs); err != nil {
 		return fmt.Errorf("decode GSC emission genesis: %w", err)
 	}
 	return gs.Validate()
@@ -94,7 +98,7 @@ func (am AppModule) ValidateGenesis(_ codec.JSONCodec, _ client.TxEncodingConfig
 
 func (am AppModule) InitGenesis(ctx sdk.Context, _ codec.JSONCodec, bz json.RawMessage) {
 	var gs GenesisState
-	if err := am.cdc.UnmarshalJSON(bz, &gs); err != nil {
+	if err := json.Unmarshal(bz, &gs); err != nil {
 		panic(fmt.Errorf("decode GSC emission genesis: %w", err))
 	}
 	if err := gs.Validate(); err != nil {
@@ -122,7 +126,11 @@ func (am AppModule) ExportGenesis(ctx sdk.Context, _ codec.JSONCodec) json.RawMe
 		LastProcessedBlock: state.LastProcessedBlock,
 		HasProcessedBlock: state.HasProcessedBlock,
 	}
-	return am.cdc.MustMarshalJSON(gs)
+	bz, err := json.Marshal(gs)
+	if err != nil {
+		panic(fmt.Errorf("marshal GSC emission genesis: %w", err))
+	}
+	return bz
 }
 
 func (AppModule) ConsensusVersion() uint64 { return 1 }
