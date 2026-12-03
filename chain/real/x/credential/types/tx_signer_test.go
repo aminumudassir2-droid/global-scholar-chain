@@ -8,7 +8,7 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/types/msgservice"
 	"github.com/cosmos/gogoproto/proto"
-	descriptor "github.com/cosmos/gogoproto/protoc-gen-gogo/descriptor"
+	descriptor "google.golang.org/protobuf/types/descriptorpb"
 
 	"github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 )
@@ -42,7 +42,7 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 				t.Fatalf("close generated protobuf descriptor: %v", err)
 			}
 
-			var file descriptor.FileDescriptorProto
+			var file descriptorpb.FileDescriptorProto
 			if err := proto.Unmarshal(raw, &file); err != nil {
 				t.Fatalf("decode generated protobuf descriptor: %v", err)
 			}
