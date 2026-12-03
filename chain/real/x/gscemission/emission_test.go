@@ -80,3 +80,53 @@ func TestRewardForBlockVeryLateEraReturnsZero(t *testing.T) {
 		t.Fatalf("got %d, want 0", got)
 	}
 }
+
+func TestApprovedTestnetParams(t *testing.T) {
+	p := ApprovedTestnetParams()
+	if p.InitialReward != 26_250_000 {
+		t.Fatalf("initial reward = %d ugsc, want 26,250,000", p.InitialReward)
+	}
+	if p.HalvingInterval != 20_000_000 {
+		t.Fatalf("halving interval = %d, want 20,000,000 blocks", p.HalvingInterval)
+	}
+	if p.Reserve != 1_050_000_000_000_000 {
+		t.Fatalf("validator reserve = %d ugsc, want 1,050,000,000,000,000", p.Reserve)
+	}
+
+	first, err := p.RewardForBlock(0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first != 26_250_000 {
+		t.Fatalf("first reward = %d ugsc, want 26,250,000", first)
+	}
+
+	half, err := p.RewardForBlock(p.HalvingInterval, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if half != 13_125_000 {
+		t.Fatalf("first halved reward = %d ugsc, want 13,125,000", half)
+	}
+
+	last, err := p.RewardForBlock(0, p.Reserve-7)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if last != 7 {
+		t.Fatalf("reward at reserve boundary = %d ugsc, want 7", last)
+	}
+}
+
+func TestApprovedSupplyAllocationsSumToMaximum(t *testing.T) {
+	const maximumSupply uint64 = 21_000_000 * UgscPerGSC
+	const community uint64 = 4_200_000 * UgscPerGSC
+	const ecosystem uint64 = 2_100_000 * UgscPerGSC
+	const treasury uint64 = 2_100_000 * UgscPerGSC
+	const founder uint64 = 2_100_000 * UgscPerGSC
+
+	allocated := ValidatorRewardReserve + community + ecosystem + treasury + founder
+	if allocated != maximumSupply {
+		t.Fatalf("allocations total %d ugsc, want maximum supply %d ugsc", allocated, maximumSupply)
+	}
+}
