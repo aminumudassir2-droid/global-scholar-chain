@@ -112,28 +112,53 @@ jobs:
             echo "Prepared validator${index}"
           done
 
-      - name: Start the local validator and verify committed blocks
+      - name: Start all four local validators and verify committed blocks
         working-directory: chain/real
         shell: bash
         run: |
           set -euo pipefail
-          NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
-          LOG_FILE="$RUNNER_TEMP/gsc-validator.log"
-          "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$LOG_FILE" 2>&1 &
-          NODE_PID=$!
-          cleanup() { kill "$NODE_PID" 2>/dev/null || true; wait "$NODE_PID" 2>/dev/null || true; }
+          PIDS=()
+          HOMES=()
+          RPCS=()
+          for index in 0 1 2 3; do
+            NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
+            RPC_ADDR="$(awk '/^\\[rpc\\]/{inside=1;next}/^\\[/{inside=0}inside && /^laddr = /{gsub(/"/,"",$3); print $3; exit}' "$NODE_HOME/config/config.toml")"
+            test -n "$RPC_ADDR"
+            "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$RUNNER_TEMP/gsc-validator${index}.log" 2>&1 &
+            PIDS+=("$!")
+            HOMES+=("$NODE_HOME")
+            RPCS+=("$RPC_ADDR")
+            echo "Started validator${index} at $RPC_ADDR"
+          done
+          cleanup() {
+            for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+            for pid in "${PIDS[@]}"; do wait "$pid" 2>/dev/null || true; done
+          }
           trap cleanup EXIT
           for attempt in $(seq 1 90); do
-            if ! kill -0 "$NODE_PID" 2>/dev/null; then cat "$LOG_FILE"; exit 1; fi
-            STATUS_JSON="$(curl --silent --show-error --max-time 2 http://127.0.0.1:26657/status || true)"
-            HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
-            if [[ "$HEIGHT" =~ ^[0-9]+$ ]] && [ "$HEIGHT" -ge 1 ]; then
-              echo "GSC local validator produced block $HEIGHT"
+            ALL_READY=1
+            for index in 0 1 2 3; do
+              STATUS_JSON="$(curl --silent --max-time 2 "${RPCS[$index]}/status" || true)"
+              HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
+              if ! [[ "$HEIGHT" =~ ^[0-9]+$ ]] || [ "$HEIGHT" -lt 1 ]; then
+                ALL_READY=0
+              else
+                echo "validator${index} committed block $HEIGHT"
+              fi
+            done
+            if [ "$ALL_READY" -eq 1 ]; then
+              echo "All four local GSC validators are producing/observing committed blocks."
               exit 0
             fi
+            for index in 0 1 2 3; do
+              if ! kill -0 "${PIDS[$index]}" 2>/dev/null; then
+                cat "$RUNNER_TEMP/gsc-validator${index}.log"
+                exit 1
+              fi
+            done
             sleep 2
           done
-          cat "$LOG_FILE"
+          for index in 0 1 2 3; do cat "$RUNNER_TEMP/gsc-validator${index}.log"; done
           exit 1
 
       - name: Preserve generated source for diagnosis
