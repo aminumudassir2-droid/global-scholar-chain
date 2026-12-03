@@ -73,3 +73,19 @@ The integration test must cover both sides of this boundary:
 - **Institution attestation:** after registration, the institution's ephemeral wallet signs a normal `MsgAttestCredential` transaction. Assert success. A different ephemeral wallet must fail even if it copies the institution address into the message body.
 
 This SDK-specific behavior was checked against the pinned v0.55.0 governance keeper implementation. It is an implementation constraint for the tests, not evidence that GSC's end-to-end tests have already passed.
+
+
+## Implemented SDK ante authentication checks (2026-12-03)
+
+The GSC application now installs the Cosmos SDK standard ante handler during app construction, before the BaseApp is loaded/sealed. This ensures transaction authentication and signature verification run before credential message handlers can execute.
+
+Added `chain/real/app/credential_tx_authentication_test.go` with ephemeral test-only secp256k1 keys and the SDK CheckTx ante pipeline:
+
+- A transaction signed by the registered institution wallet passes SDK authentication.
+- A different wallet cannot claim the institution's `creator` address; the ante pipeline rejects the mismatched public key.
+- An ordinary wallet cannot submit `MsgRegisterIssuer` by claiming the governance module account as its signer.
+- The test does not create or distribute any production private keys.
+
+The tests use CheckTx because Cosmos SDK v0.55 deliberately skips cryptographic signature verification in simulation mode, and CheckTx runs ante authentication without executing message handlers. Credential state-transition behavior remains covered by keeper tests.
+
+**Still outstanding:** a complete governance proposal lifecycle test proving that a proposer can submit a proposal containing `MsgRegisterIssuer`, validators can vote, and the issuer registration is executed only after proposal approval. These tests do not yet establish a public testnet or mainnet.
