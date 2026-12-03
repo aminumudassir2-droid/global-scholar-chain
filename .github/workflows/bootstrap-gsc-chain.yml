@@ -59,7 +59,7 @@ jobs:
           test -f real/proto/real/credential/v1/tx.proto
           test -f real/x/credential/types/tx.pb.go
 
-      - name: Diagnose Go module graph before Ignite protobuf generation
+      - name: Download pinned Go dependencies before protobuf generation
         working-directory: chain/real
         env:
           GOTOOLCHAIN: local
@@ -67,8 +67,8 @@ jobs:
           echo "Go environment:"
           go version
           go env GOTOOLCHAIN GOPROXY GOSUMDB
-          echo "Running Go module tidy directly so any dependency error is visible."
-          go mod tidy -x
+          echo "Downloading the pinned module graph before generating local protobuf packages."
+          go mod download
 
       - name: Generate protobuf and gRPC code including governance issuer registration
         working-directory: chain/real
