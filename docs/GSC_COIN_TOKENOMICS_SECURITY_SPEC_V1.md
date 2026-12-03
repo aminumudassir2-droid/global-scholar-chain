@@ -14,8 +14,11 @@ Status: Design draft only. This document does not authorize mainnet launch, publ
 - Validator rewards: fixed-supply emission allocation, not uncapped inflation.
 - Founder allocation: 10% (2,100,000 GSC), unlocked at genesis; no cliff and no vesting lock.
 - Founder allocation is an ordinary balance and confers no special protocol, governance, minting, confiscation, validator, or upgrade authority.
+- Target block time: 5 seconds. This is a consensus target, not a guarantee that every block will arrive exactly five seconds apart.
 
-## 2. Proposed allocation (subject to final ratification)
+## 2. Confirmed allocation
+
+The project owner approved this allocation table on 3 December 2026:
 
 | Allocation | Share | Amount |
 |---|---:|---:|
@@ -28,18 +31,20 @@ Status: Design draft only. This document does not authorize mainnet launch, publ
 
 The percentages are allocations within the hard cap, not a requirement to mint the entire maximum supply at genesis. Unissued allocations must be tracked as explicit, non-spendable quotas by protocol state. No allocation may be reassigned without the published governance and upgrade process, and no governance action may raise the 21,000,000 GSC cap.
 
-## 3. Emission design — proposal, not yet locked
+## 3. Emission design — parameters still under review
 
-Proposed validator reward reserve: 10,500,000 GSC.
+Confirmed validator reward reserve: 10,500,000 GSC.
 
-A candidate Bitcoin-inspired schedule is 0.2625 GSC per block for each 20,000,000-block era, with the per-block reward halved at each era boundary. The reward is paid in base units (26,250,000 ugsc initially). Rewards must be calculated using integer arithmetic only.
+A candidate Bitcoin-inspired schedule is 0.2625 GSC per block for each 20,000,000-block era, with the per-block reward halved at each era boundary. The candidate initial reward is 26,250,000 ugsc per block. At the confirmed five-second target block time, a 20,000,000-block era would take approximately 100,000,000 seconds, or 3.17 years, if blocks average the target time.
 
-This schedule is NOT final. Before implementation, the project must decide:
-- target block time and expected calendar duration of each era;
+The initial reward and 20,000,000-block halving interval remain proposals and are NOT yet approved as final parameters. Before implementation, the project must decide:
+- final initial reward and halving interval;
 - whether the schedule's integer rounding dust is permanently unissued;
 - whether missed/unused rewards remain in the validator reserve;
 - distribution between proposer, participating validators, and delegators;
 - commission limits and minimum/maximum validator parameters.
+
+The reward schedule must be proven to stay within the 10,500,000 GSC validator reserve under integer arithmetic. Any remainder that cannot be emitted exactly must remain unissued; it must never cause the hard cap or validator allocation to be exceeded.
 
 At every block, the minting module must enforce both the global cap and remaining validator allocation. Once the reserve is exhausted, block emission becomes zero. Transaction fees are transfers of existing coins and do not increase supply.
 
@@ -114,8 +119,7 @@ A software upgrade can technically change application rules if validators adopt 
 
 ## 10. Items still open — do not hardcode yet
 
-- Final confirmation of the allocation table.
-- Target block time and final halving interval.
+- Final initial validator reward and halving interval.
 - Validator/delegator reward split and commission rules.
 - Treasury custody threshold, signer roles, and timelock.
 - Transaction fee split or burn policy.
