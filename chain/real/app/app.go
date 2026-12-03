@@ -207,6 +207,12 @@ func New(
 	// Manually set the module version map as shown below.
 	// The upgrade module will automatically handle de-duplication of the module version map.
 	app.SetInitChainer(func(ctx sdk.Context, req *abci.RequestInitChain) (*abci.ResponseInitChain, error) {
+		genesisState, err := applyGSCGenesisDefaults(req.AppStateBytes)
+		if err != nil {
+			return nil, err
+		}
+		req.AppStateBytes = genesisState
+
 		if err := app.UpgradeKeeper.SetModuleVersionMap(ctx, app.ModuleManager.GetVersionMap()); err != nil {
 			return nil, err
 		}
