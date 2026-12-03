@@ -45,3 +45,13 @@ Any schema change to these annotations must regenerate the protobuf artifacts an
 ## Acceptance criteria
 
 The integration suite must demonstrate that unauthorized signatures fail before keeper state changes, while correctly signed authorized transactions succeed. Tests must inspect state after every rejected transaction to prove that no issuer or credential record was written.
+
+## Governance authority execution model
+
+The configured governance authority is the governance module account by default. It is not an ordinary user wallet and must not be treated as a key that a founder can sign with.
+
+Issuer registration must be exercised through the chain's supported governance execution path (for example, an approved governance proposal carrying MsgRegisterIssuer), if that is how the configured SDK version authorizes module-account authority messages. Do not create or distribute a private key for the governance module account.
+
+The test suite must separately prove that an ordinary account cannot impersonate the governance module account by putting its address in MsgRegisterIssuer.authority. The message's declared signer metadata and SDK transaction authentication must reject that attempt before state changes.
+
+Credential attestation is different: the registered institution signer is an ordinary account and must submit a normal transaction signed by its own test key.
