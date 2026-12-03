@@ -3,9 +3,9 @@ package app
 import sdk "github.com/cosmos/cosmos-sdk/types"
 
 func init() {
-	// Set bond denom
-
-	sdk.DefaultBondDenom = "stake"
+	// GSC uses ugsc as its native staking and fee denomination.
+	// 1 GSC = 100,000,000 ugsc.
+	sdk.DefaultBondDenom = "ugsc"
 
 	// Set address prefixes
 	accountPubKeyPrefix := AccountAddressPrefix + "pub"
