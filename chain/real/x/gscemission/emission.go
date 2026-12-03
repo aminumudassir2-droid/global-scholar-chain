@@ -9,6 +9,12 @@ const (
 	// UgscPerGSC is the number of base-denomination units in one GSC.
 	UgscPerGSC uint64 = 100_000_000
 
+	// BaseDenom is the chain's canonical smallest denomination.
+	BaseDenom = "ugsc"
+
+	// MaximumSupply is the hard protocol supply ceiling in ugsc.
+	MaximumSupply uint64 = 21_000_000 * UgscPerGSC
+
 	// TestnetInitialReward is 0.2625 GSC per block, expressed in ugsc.
 	TestnetInitialReward uint64 = 26_250_000
 
