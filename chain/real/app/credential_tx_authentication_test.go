@@ -341,16 +341,16 @@ func TestGovernanceRejectsIssuerRegistrationWhenValidatorVotesNo(t *testing.T) {
 	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_VOTING_PERIOD, proposal.Status)
 
 	err = f.gov.AddVote(f.ctx, proposal.Id, issuerAccount, govv1types.NewNonSplitVoteOption(govv1types.OptionNo), "")
-	require.NoError(t, err, "the active validator should be able to vote yes")
+	require.NoError(t, err, "the active validator should be able to vote no")
 
 	newHeader := f.ctx.BlockHeader()
 	newHeader.Time = newHeader.Time.Add(*params.MaxDepositPeriod).Add(*params.VotingPeriod).Add(time.Second)
 	votingEndCtx := f.ctx.WithBlockHeader(newHeader)
-	require.NoError(t, govmodule.EndBlocker(votingEndCtx, f.gov), "governance end blocker should execute a passed proposal")
+	require.NoError(t, govmodule.EndBlocker(votingEndCtx, f.gov), "governance end blocker should finalize a rejected proposal")
 
 	proposal, err = f.gov.Proposals.Get(votingEndCtx, proposal.Id)
 	require.NoError(t, err)
-	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_PASSED, proposal.Status)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_REJECTED, proposal.Status)
 
 	registered, err = f.keeper.HasIssuer(votingEndCtx, issuerID)
 	require.NoError(t, err)
