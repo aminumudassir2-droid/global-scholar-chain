@@ -8,7 +8,7 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/types/msgservice"
 	"github.com/cosmos/gogoproto/proto"
-	descriptor "google.golang.org/protobuf/types/descriptorpb"
+	descriptorpb "google.golang.org/protobuf/types/descriptorpb"
 
 	"github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 )
