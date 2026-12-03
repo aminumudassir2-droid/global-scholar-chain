@@ -59,17 +59,6 @@ jobs:
           test -f real/proto/real/credential/v1/tx.proto
           test -f real/x/credential/types/tx.pb.go
 
-      - name: Download pinned Go dependencies before protobuf generation
-        working-directory: chain/real
-        env:
-          GOTOOLCHAIN: local
-        run: |
-          echo "Go environment:"
-          go version
-          go env GOTOOLCHAIN GOPROXY GOSUMDB
-          echo "Downloading the pinned module graph before generating local protobuf packages."
-          go mod download
-
       - name: Generate protobuf and gRPC code including governance issuer registration
         working-directory: chain/real
         env:
