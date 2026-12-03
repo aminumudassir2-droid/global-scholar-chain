@@ -17,6 +17,7 @@ Status: Design draft only. This document does not authorize mainnet launch, publ
 - Target block time: 5 seconds. This is a consensus target, not a guarantee that every block will arrive exactly five seconds apart.
 - Staking reward model: validator rewards are shared between the validator and its delegators according to stake and protocol rules; validator commission must be public and subject to protocol-enforced bounds. Exact split and bounds remain open.
 - Treasury custody: 4-of-7 multisig approval, with a 48-hour timelock before an approved treasury transfer can execute. This is a confirmed design requirement; signer identities, independence checks, key rotation, recovery, and emergency procedures remain to be specified.
+- Transaction fee split: 80% to the validator/delegator reward pool and 20% to the Community Fund. Fees are transfers of existing coins, not newly minted supply. The exact validator-versus-delegator fee distribution follows the staking reward rules and remains to be specified.
 
 ## 2. Confirmed allocation
 
@@ -49,7 +50,7 @@ The initial reward and 20,000,000-block halving interval remain proposals and ar
 
 The reward schedule must be proven to stay within the 10,500,000 GSC validator reserve under integer arithmetic. Any remainder that cannot be emitted exactly must remain unissued; it must never cause the hard cap or validator allocation to be exceeded.
 
-At every block, the minting module must enforce both the global cap and remaining validator allocation. Once the reserve is exhausted, block emission becomes zero. Transaction fees are transfers of existing coins and do not increase supply.
+At every block, the minting module must enforce both the global cap and remaining validator allocation. Once the reserve is exhausted, block emission becomes zero. Transaction fees are transfers of existing coins and do not increase supply. Of each collected fee, 80% is assigned to the validator/delegator reward pool and 20% to the Community Fund, according to the approved fee split.
 
 ## 4. Founder genesis allocation
 
@@ -131,7 +132,7 @@ A software upgrade can technically change application rules if validators adopt 
 - Final initial validator reward and halving interval.
 - Exact validator/delegator reward formula and numeric commission limits.
 - Treasury signer identities, independence process, key rotation/recovery, and emergency cancellation procedure.
-- Transaction fee split or burn policy.
+- Community Fund share of transaction fees: 20%; validator/delegator reward pool share: 80% (approved).
 - Community and ecosystem release schedules.
 - Validator minimum self-bond, unbonding, downtime, jail, and slashing parameters.
 - Legal/regulatory review for Nigeria and any target jurisdictions.
