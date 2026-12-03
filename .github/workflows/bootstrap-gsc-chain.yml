@@ -76,14 +76,14 @@ jobs:
           # (real/credential/v1), while the Go module's hand-written keeper
           # imports x/credential/types. The generated file declares package
           # types and contains both protobuf messages and the gRPC Msg service.
-          test -f real/credential/v1/tx.pb.go
-          cp -f real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
+          test -f real/real/credential/v1/tx.pb.go
+          cp -f real/real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
 
           # Copy the generated dependency-injection config message into the
           # GSC emission module's Go types package.
-          test -f real/gscemission/module/v1/module.pb.go
+          test -f real/real/gscemission/module/v1/module.pb.go
           mkdir -p x/gscemission/module/types
-          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
+          cp -f real/real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
 
           echo "Checking generated RegisterIssuer symbols in the real Go package:"
           test -f x/credential/types/tx.pb.go
@@ -99,15 +99,18 @@ jobs:
           test -x "$RUNNER_TEMP/reald"
           "$RUNNER_TEMP/reald" version
 
-      - name: Initialize a one-validator local GSC testnet
+      - name: Initialize a four-validator local GSC testnet
         working-directory: chain/real
         run: |
           mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
-          "$RUNNER_TEMP/reald" multi-node --v 1 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
-          NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator0"
-          test -f "$NODE_HOME/config/config.toml"
-          test -f "$NODE_HOME/config/genesis.json"
-          test -f "$NODE_HOME/config/priv_validator_key.json"
+          "$RUNNER_TEMP/reald" multi-node --v 4 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
+          for index in 0 1 2 3; do
+            NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
+            test -f "$NODE_HOME/config/config.toml"
+            test -f "$NODE_HOME/config/genesis.json"
+            test -f "$NODE_HOME/config/priv_validator_key.json"
+            echo "Prepared validator${index}"
+          done
 
       - name: Start the local validator and verify committed blocks
         working-directory: chain/real
