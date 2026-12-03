@@ -32,13 +32,6 @@ jobs:
           go-version: "1.26.7"
           check-latest: true
 
-      - name: Build pinned Ignite CLI v30 from its official source
-        run: |
-          git clone --depth=1 --branch v30.0.0-rc.2 https://github.com/ignite/cli.git "$RUNNER_TEMP/ignite-cli"
-          cd "$RUNNER_TEMP/ignite-cli"
-          make install
-          ignite version
-
       - name: Generate the real Cosmos SDK chain application
         working-directory: chain
         run: |
