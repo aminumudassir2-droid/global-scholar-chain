@@ -12,6 +12,8 @@ on:
       - "chain/real/proto/buf.gen.gogo.yaml"
       - "chain/real/buf.yaml"
       - "chain/real/buf.lock"
+      - "chain/real/app/app.go"
+      - "chain/real/app/app_config.go"
 
 permissions:
   contents: write
