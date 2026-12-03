@@ -21,7 +21,6 @@ import (
 	vestingmodulev1 "cosmossdk.io/api/cosmos/vesting/module/v1"
 	"cosmossdk.io/depinject/appconfig"
 	"google.golang.org/protobuf/types/known/emptypb"
-	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
 	gscemissiontypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
 	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/module"
 	credentialmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
@@ -113,8 +112,7 @@ var (
 						// ibc modules
 						ibcexported.ModuleName,
 						// chain modules
-						credentialmoduletypes.ModuleName,
-						gscemissiontypes.ModuleName},
+						credentialmoduletypes.ModuleName},
 					EndBlockers: []string{
 						banktypes.ModuleName,
 						govtypes.ModuleName,
@@ -153,7 +151,8 @@ var (
 						ibctransfertypes.ModuleName,
 						icatypes.ModuleName,
 						// chain modules
-						credentialmoduletypes.ModuleName},
+						credentialmoduletypes.ModuleName,
+						gscemissiontypes.ModuleName},
 				}),
 			},
 			{
