@@ -25,6 +25,7 @@ import (
 	authsign "github.com/cosmos/cosmos-sdk/x/auth/signing"
 	"github.com/cosmos/cosmos-sdk/types/tx/signing"
 	govtypes "github.com/cosmos/cosmos-sdk/x/gov/types"
+	govv1types "github.com/cosmos/cosmos-sdk/x/gov/types/v1"
 	govkeeper "github.com/cosmos/cosmos-sdk/x/gov/keeper"
 )
 
@@ -225,7 +226,7 @@ func TestGovernanceCanAdmitIssuerRegistrationProposal(t *testing.T) {
 	)
 	require.NoError(t, err, "governance should accept a correctly-authorized issuer registration message")
 	require.NotZero(t, proposal.Id)
-	require.Equal(t, govtypes.ProposalStatus_PROPOSAL_STATUS_DEPOSIT_PERIOD, proposal.Status)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_DEPOSIT_PERIOD, proposal.Status)
 
 	registered, err := f.keeper.HasIssuer(f.ctx, issuerID)
 	require.NoError(t, err)
