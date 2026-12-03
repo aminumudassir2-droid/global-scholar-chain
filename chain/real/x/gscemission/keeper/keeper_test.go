@@ -53,17 +53,29 @@ func TestEncodeStateRejectsEmittedSupplyAboveReserve(t *testing.T) {
 	}
 }
 
-func TestProcessBlockRequiresSequentialHeights(t *testing.T) {
-	// The keeper's storage-backed ProcessBlock method is exercised by the
-	// application integration tests. These checks document the required
-	// consensus height policy independently of storage.
-	state := State{Params: gscemission.ApprovedTestnetParams()}
-	if state.HasProcessedBlock {
-		t.Fatal("fresh state unexpectedly has a processed block")
+
+func TestValidateBlockHeight(t *testing.T) {
+	tests := []struct {
+		name string
+		hasProcessed bool
+		last uint64
+		height uint64
+		want error
+	}{
+		{name: "first block", height: 1},
+		{name: "first block cannot be skipped", height: 2, want: ErrUnexpectedBlockHeight},
+		{name: "next sequential block", hasProcessed: true, last: 1, height: 2},
+		{name: "duplicate block", hasProcessed: true, last: 1, height: 1, want: ErrBlockAlreadyProcessed},
+		{name: "older block", hasProcessed: true, last: 2, height: 1, want: ErrBlockAlreadyProcessed},
+		{name: "skipped block", hasProcessed: true, last: 1, height: 3, want: ErrUnexpectedBlockHeight},
+		{name: "height overflow", hasProcessed: true, last: ^uint64(0), height: 0, want: ErrBlockAlreadyProcessed},
 	}
-	state.LastProcessedBlock = 1
-	state.HasProcessedBlock = true
-	if state.LastProcessedBlock+1 != 2 {
-		t.Fatal("sequential block height arithmetic is incorrect")
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateBlockHeight(tt.hasProcessed, tt.last, tt.height)
+			if !errors.Is(err, tt.want) {
+				t.Fatalf("got %v, want %v", err, tt.want)
+			}
+		})
 	}
 }
