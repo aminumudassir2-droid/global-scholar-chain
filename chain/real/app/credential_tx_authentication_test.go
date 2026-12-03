@@ -7,6 +7,7 @@ import (
 
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log/v2"
+	"github.com/cosmos/cosmos-sdk/baseapp"
 
 	dbm "github.com/cosmos/cosmos-db"
 	sdkmath "cosmossdk.io/math"
@@ -60,6 +61,10 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	var credentialKeeper credentialkeeper.Keeper
 	var accountKeeper authkeeper.AccountKeeper
 	var bankKeeper bankkeeper.Keeper
+	var anteErr error
+	startup.BaseAppOption = func(baseApp *baseapp.BaseApp) {
+		anteErr = configureAnteHandler(baseApp, accountKeeper, bankKeeper, txConfig)
+	}
 	baseApp, err := sims.SetupWithConfiguration(
 		depinject.Configs(AppConfig(), depinject.Supply(log.NewNopLogger())),
 		startup,
@@ -73,7 +78,7 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NotNil(t, txConfig)
 	require.NotNil(t, accountKeeper)
 	require.NotNil(t, bankKeeper)
-	require.NoError(t, configureAnteHandler(baseApp.BaseApp, accountKeeper, bankKeeper, txConfig))
+	require.NoError(t, anteErr, "configure production SDK ante handler before app is sealed")
 
 	_, err = baseApp.Commit()
 	require.NoError(t, err, "commit initialized test chain before opening a test block")
