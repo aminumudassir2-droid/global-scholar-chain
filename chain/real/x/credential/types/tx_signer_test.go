@@ -8,6 +8,7 @@ import (
 
 	"github.com/cosmos/cosmos-sdk/types/msgservice"
 	"github.com/cosmos/gogoproto/proto"
+	googleproto "google.golang.org/protobuf/proto"
 	descriptorpb "google.golang.org/protobuf/types/descriptorpb"
 
 	"github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
@@ -43,7 +44,7 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 			}
 
 			var file descriptorpb.FileDescriptorProto
-			if err := proto.Unmarshal(raw, &file); err != nil {
+			if err := googleproto.Unmarshal(raw, &file); err != nil {
 				t.Fatalf("decode generated protobuf descriptor: %v", err)
 			}
 
@@ -56,7 +57,7 @@ func TestCredentialMessagesDeclareSDKTransactionSigners(t *testing.T) {
 				if message.GetOptions() == nil {
 					t.Fatal("message has no protobuf options")
 				}
-				value, err := proto.GetExtension(message.GetOptions(), msgservice.E_Signer)
+				value, err := googleproto.GetExtension(message.GetOptions(), msgservice.E_Signer)
 				if err != nil {
 					t.Fatalf("read cosmos.msg.v1.signer annotation: %v", err)
 				}
