@@ -20,6 +20,9 @@ import (
 	upgrademodulev1 "cosmossdk.io/api/cosmos/upgrade/module/v1"
 	vestingmodulev1 "cosmossdk.io/api/cosmos/vesting/module/v1"
 	"cosmossdk.io/depinject/appconfig"
+	"google.golang.org/protobuf/types/known/emptypb"
+	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
+	gscemissiontypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
 	_ "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/module"
 	credentialmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/credential/types"
 	"github.com/cosmos/cosmos-sdk/runtime"
@@ -62,6 +65,7 @@ var (
 		{Account: authtypes.FeeCollectorName},
 		{Account: distrtypes.ModuleName},
 		{Account: minttypes.ModuleName, Permissions: []string{authtypes.Minter}},
+		{Account: gscemissiontypes.ModuleName, Permissions: []string{authtypes.Minter}},
 		{Account: stakingtypes.BondedPoolName, Permissions: []string{authtypes.Burner, stakingtypes.ModuleName}},
 		{Account: stakingtypes.NotBondedPoolName, Permissions: []string{authtypes.Burner, stakingtypes.ModuleName}},
 		{Account: stakingtypes.KeyRotationFeePoolName, Permissions: []string{authtypes.Burner}},
@@ -75,6 +79,7 @@ var (
 		authtypes.FeeCollectorName,
 		distrtypes.ModuleName,
 		minttypes.ModuleName,
+		gscemissiontypes.ModuleName,
 		stakingtypes.BondedPoolName,
 		stakingtypes.NotBondedPoolName,
 		// We allow the following module accounts to receive funds:
@@ -98,7 +103,7 @@ var (
 					// CanWithdrawInvariant invariant.
 					// NOTE: staking module is required if HistoricalEntries param > 0
 					BeginBlockers: []string{
-						minttypes.ModuleName,
+						gscemissiontypes.ModuleName,
 						distrtypes.ModuleName,
 						slashingtypes.ModuleName,
 						evidencetypes.ModuleName,
@@ -108,7 +113,8 @@ var (
 						// ibc modules
 						ibcexported.ModuleName,
 						// chain modules
-						credentialmoduletypes.ModuleName},
+						credentialmoduletypes.ModuleName,
+						gscemissiontypes.ModuleName},
 					EndBlockers: []string{
 						banktypes.ModuleName,
 						govtypes.ModuleName,
