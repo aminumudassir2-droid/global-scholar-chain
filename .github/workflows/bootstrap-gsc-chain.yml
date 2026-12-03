@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/bootstrap-gsc-chain.yml"
       - "chain/real/proto/real/credential/v1/tx.proto"
+      - "chain/real/proto/real/gscemission/module/v1/module.proto"
       - "chain/real/proto/buf.gen.gogo.yaml"
       - "chain/real/buf.yaml"
       - "chain/real/buf.lock"
@@ -99,6 +100,12 @@ jobs:
           # types and contains both protobuf messages and the gRPC Msg service.
           test -f real/credential/v1/tx.pb.go
           cp -f real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
+
+          # Copy the generated dependency-injection config message into the
+          # GSC emission module's Go types package.
+          test -f real/gscemission/module/v1/module.pb.go
+          mkdir -p x/gscemission/module/types
+          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
 
           echo "Checking generated RegisterIssuer symbols in the real Go package:"
           test -f x/credential/types/tx.pb.go
