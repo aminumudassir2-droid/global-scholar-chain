@@ -36,18 +36,18 @@ type BankKeeper interface {
 }
 
 type GenesisState struct {
-	gscemission.Params            gscemission.Params `json:"params"`
+	Params              gscemission.Params `json:"params"`
 	Emitted           uint64 `json:"emitted"`
 	LastProcessedBlock uint64 `json:"last_processed_block"`
 	HasProcessedBlock bool `json:"has_processed_block"`
 }
 
 func DefaultGenesis() GenesisState {
-	return GenesisState{gscemission.Params: gscemission.ApprovedTestnetParams()}
+	return GenesisState{Params: gscemission.ApprovedTestnetParams()}
 }
 
 func (gs GenesisState) Validate() error {
-	if _, err := gs.gscemission.Params.RewardForBlock(0, gs.Emitted); err != nil {
+	if _, err := gs.Params.RewardForBlock(0, gs.Emitted); err != nil {
 		return fmt.Errorf("invalid GSC emission genesis: %w", err)
 	}
 	if gs.Emitted > gs.gscemission.Params.Reserve {
@@ -117,7 +117,7 @@ func (am AppModule) ExportGenesis(ctx sdk.Context, _ codec.JSONCodec) json.RawMe
 		panic(fmt.Errorf("export GSC emission state: %w", err))
 	}
 	gs := GenesisState{
-		gscemission.Params: state.gscemission.Params,
+		gscemission.Params: state.Params,
 		Emitted: state.Emitted,
 		LastProcessedBlock: state.LastProcessedBlock,
 		HasProcessedBlock: state.HasProcessedBlock,
