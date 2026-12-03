@@ -79,3 +79,39 @@ func TestValidateBlockHeight(t *testing.T) {
 		})
 	}
 }
+
+func TestEncodeStateRejectsInconsistentConsensusMetadata(t *testing.T) {
+	params := gscemission.ApprovedTestnetParams()
+	tests := []struct {
+		name string
+		state State
+	}{
+		{
+			name: "processed flag without height",
+			state: State{Params: params, HasProcessedBlock: true},
+		},
+		{
+			name: "height without processed flag",
+			state: State{Params: params, LastProcessedBlock: 1},
+		},
+		{
+			name: "emitted rewards without processed block",
+			state: State{Params: params, Emitted: 1},
+		},
+		{
+			name: "reserve above protocol maximum",
+			state: State{Params: gscemission.Params{
+				InitialReward: 1,
+				HalvingInterval: 1,
+				Reserve: gscemission.MaximumSupply + 1,
+			}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := encodeState(tt.state); err == nil {
+				t.Fatal("expected invalid consensus state to be rejected")
+			}
+		})
+	}
+}
