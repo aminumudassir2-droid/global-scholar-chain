@@ -7,7 +7,7 @@ import (
 	"cosmossdk.io/depinject/appconfig"
 	"github.com/cosmos/cosmos-sdk/codec"
 	"github.com/cosmos/cosmos-sdk/x/bank/keeper"
-	"google.golang.org/protobuf/types/known/emptypb"
+	gscemissionmoduletypes "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module/types"
 
 	emissionkeeper "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/keeper"
 )
@@ -16,12 +16,12 @@ var _ depinject.OnePerModuleType = AppModule{}
 func (AppModule) IsOnePerModuleType() {}
 
 func init() {
-	appconfig.Register(&emptypb.Empty{}, appconfig.Provide(ProvideModule))
+	appconfig.Register(&gscemissionmoduletypes.Module{}, appconfig.Provide(ProvideModule))
 }
 
 type ModuleInputs struct {
 	depinject.In
-	Config *emptypb.Empty
+	Config *gscemissionmoduletypes.Module
 	StoreService corestore.KVStoreService
 	Cdc codec.Codec
 	BankKeeper keeper.Keeper
