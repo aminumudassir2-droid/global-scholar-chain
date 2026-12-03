@@ -231,6 +231,10 @@ var (
 			{
 				Name:   credentialmoduletypes.ModuleName,
 				Config: appconfig.WrapAny(&credentialmoduletypes.Module{}),
+			},
+			{
+				Name:   gscemissiontypes.ModuleName,
+				Config: appconfig.WrapAny(&emptypb.Empty{}),
 			}},
 	})
 )
