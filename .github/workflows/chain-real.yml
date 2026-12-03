@@ -35,6 +35,13 @@ jobs:
         run: |
           gofmt -w $(find . -name '*.go' -type f)
           test -z "$(gofmt -l $(find . -name '*.go' -type f))"
+      - name: Generate GSC protobuf sources required by the app
+        run: |
+          go tool buf dep update
+          go tool buf generate proto --template proto/buf.gen.gogo.yaml
+          test -f real/gscemission/module/v1/module.pb.go
+          mkdir -p x/gscemission/module/types
+          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
       - name: Verify module dependencies
         run: go mod tidy
       - name: Run Cosmos SDK application tests
