@@ -356,3 +356,82 @@ func TestGovernanceRejectsIssuerRegistrationWhenValidatorVotesNo(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, registered, "a rejected governance proposal must never register the issuer")
 }
+
+func TestGovernanceRequiresValidatorMajorityToRegisterIssuer(t *testing.T) {
+	f := newTxAuthFixture(t)
+	governanceAddress := authtypes.NewModuleAddress(govtypes.ModuleName).String()
+	issuerAccount := sdk.AccAddress(f.issuerKey.PubKey().Address())
+	issuerAddress := issuerAccount.String()
+	const issuerID = "split-vote-university"
+
+	// Create two independent test validators backed by separately funded accounts.
+	selfBond := sdk.NewCoin(sdk.DefaultBondDenom, sdk.TokensFromConsensusPower(10, sdk.DefaultPowerReduction))
+	stakingMsgServer := stakingkeeper.NewMsgServerImpl(f.staking)
+	for _, account := range []sdk.AccAddress{issuerAccount, sdk.AccAddress(f.attacker.PubKey().Address())} {
+		consensusKey := ed25519.GenPrivKey()
+		createValidatorMsg, createErr := stakingtypes.NewMsgCreateValidator(
+			sdk.ValAddress(account).String(),
+			consensusKey.PubKey(),
+			selfBond,
+			stakingtypes.Description{Moniker: "GSC governance test"},
+			stakingtypes.NewCommissionRates(sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec(), sdkmath.LegacyZeroDec()),
+			sdkmath.OneInt(),
+		)
+		require.NoError(t, createErr)
+		_, createErr = stakingMsgServer.CreateValidator(f.ctx, createValidatorMsg)
+		require.NoError(t, createErr)
+	}
+	_, err := f.staking.EndBlocker(f.ctx)
+	require.NoError(t, err, "both test validators must become active before voting")
+
+	msg := &credentialtypes.MsgRegisterIssuer{
+		Authority:     governanceAddress,
+		IssuerId:      issuerID,
+		SignerAddress: issuerAddress,
+	}
+	proposal, err := f.gov.SubmitProposal(
+		f.ctx,
+		[]sdk.Msg{msg},
+		"",
+		"Register university with split validator vote",
+		"Two equal-power validators disagree; neither side has a majority.",
+		issuerAccount,
+		false,
+	)
+	require.NoError(t, err, "governance should accept a correctly-authorized issuer registration message")
+	require.NotZero(t, proposal.Id)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_DEPOSIT_PERIOD, proposal.Status)
+
+	registered, err := f.keeper.HasIssuer(f.ctx, issuerID)
+	require.NoError(t, err)
+	require.False(t, registered, "proposal submission alone must not register an issuer")
+
+	params, err := f.gov.Params.Get(f.ctx)
+	require.NoError(t, err)
+	govMsgServer := govkeeper.NewMsgServerImpl(f.gov)
+	_, err = govMsgServer.Deposit(f.ctx, govv1types.NewMsgDeposit(issuerAccount, proposal.Id, params.MinDeposit))
+	require.NoError(t, err, "the minimum deposit should move the proposal into voting")
+
+	proposal, err = f.gov.Proposals.Get(f.ctx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_VOTING_PERIOD, proposal.Status)
+
+	err = f.gov.AddVote(f.ctx, proposal.Id, issuerAccount, govv1types.NewNonSplitVoteOption(govv1types.OptionYes), "")
+	require.NoError(t, err, "the first validator should be able to vote yes")
+	secondValidator := sdk.AccAddress(f.attacker.PubKey().Address())
+	err = f.gov.AddVote(f.ctx, proposal.Id, secondValidator, govv1types.NewNonSplitVoteOption(govv1types.OptionNo), "")
+	require.NoError(t, err, "the second validator should be able to vote no")
+
+	newHeader := f.ctx.BlockHeader()
+	newHeader.Time = newHeader.Time.Add(*params.MaxDepositPeriod).Add(*params.VotingPeriod).Add(time.Second)
+	votingEndCtx := f.ctx.WithBlockHeader(newHeader)
+	require.NoError(t, govmodule.EndBlocker(votingEndCtx, f.gov), "governance end blocker should reject a proposal without a validator majority")
+
+	proposal, err = f.gov.Proposals.Get(votingEndCtx, proposal.Id)
+	require.NoError(t, err)
+	require.Equal(t, govv1types.ProposalStatus_PROPOSAL_STATUS_REJECTED, proposal.Status)
+
+	registered, err = f.keeper.HasIssuer(votingEndCtx, issuerID)
+	require.NoError(t, err)
+	require.False(t, registered, "a split validator vote without a majority must not register the issuer")
+}
