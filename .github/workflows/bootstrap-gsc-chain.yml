@@ -76,14 +76,14 @@ jobs:
           # (real/credential/v1), while the Go module's hand-written keeper
           # imports x/credential/types. The generated file declares package
           # types and contains both protobuf messages and the gRPC Msg service.
-          test -f real/real/credential/v1/tx.pb.go
-          cp -f real/real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
+          test -f real/credential/v1/tx.pb.go
+          cp -f real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
 
           # Copy the generated dependency-injection config message into the
           # GSC emission module's Go types package.
-          test -f real/real/gscemission/module/v1/module.pb.go
+          test -f real/gscemission/module/v1/module.pb.go
           mkdir -p x/gscemission/module/types
-          cp -f real/real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
+          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
 
           echo "Checking generated RegisterIssuer symbols in the real Go package:"
           test -f x/credential/types/tx.pb.go
