@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	cmtproto "github.com/cometbft/cometbft/proto/tendermint/types"
+
 	"cosmossdk.io/depinject"
 	"cosmossdk.io/log/v2"
 
@@ -26,7 +28,7 @@ import (
 )
 
 type txAuthFixture struct {
-	app       interface{ Simulate([]byte) (sdk.GasInfo, *sdk.Result, error) }
+	app       interface{ SimDeliver(sdk.TxEncoder, sdk.Tx) (sdk.GasInfo, *sdk.Result, error) }
 	txConfig  client.TxConfig
 	keeper    credentialkeeper.Keeper
 	auth      authkeeper.AccountKeeper
@@ -70,12 +72,12 @@ func newTxAuthFixture(t *testing.T) *txAuthFixture {
 	require.NotNil(t, txConfig)
 	require.NotNil(t, accountKeeper)
 
-	ctx := baseApp.NewContext(false)
+	_, err = baseApp.Commit()
+	require.NoError(t, err, "commit initialized test chain before opening a test block")
+	ctx := baseApp.NewNextBlockContext(cmtproto.Header{ChainID: "gsc-signed-tx-test", Height: 2})
 	issuerAddress := sdk.AccAddress(issuerKey.PubKey().Address()).String()
 	governanceAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
 	require.NoError(t, credentialKeeper.RegisterIssuer(ctx, governanceAuthority, "university-test", issuerAddress))
-	_, err = baseApp.Commit()
-	require.NoError(t, err, "commit test issuer registration before simulating signed transactions")
 
 	return &txAuthFixture{
 		app: baseApp, txConfig: txConfig, keeper: credentialKeeper,
@@ -106,7 +108,7 @@ func (f *txAuthFixture) signedTx(t *testing.T, msg sdk.Msg, key *secp256k1.PrivK
 
 	signerData := authsign.SignerData{
 		Address: expectedSigner,
-		ChainID: f.ctx.ChainID(),
+		ChainID: "gsc-signed-tx-test",
 		AccountNumber: 0,
 		Sequence: 0,
 		PubKey: key.PubKey(),
@@ -136,7 +138,9 @@ func TestSignedCredentialTransactionAuthenticatesIssuerWallet(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.issuerKey, issuerAddress)
-	_, _, err := f.app.Simulate(txBytes)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	_, _, err = f.app.SimDeliver(f.txConfig.TxEncoder(), tx)
 	require.NoError(t, err, "a transaction signed by the registered institution wallet should pass ante and message execution")
 
 	stored, err := f.keeper.GetCredential(f.ctx, msg.CredentialRef)
@@ -155,7 +159,9 @@ func TestSignedCredentialTransactionRejectsForgedCreator(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.attacker, issuerAddress)
-	_, _, err := f.app.Simulate(txBytes)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	_, _, err = f.app.SimDeliver(f.txConfig.TxEncoder(), tx)
 	require.Error(t, err, "a different wallet must not be able to sign as the registered institution")
 	_, readErr := f.keeper.GetCredential(f.ctx, msg.CredentialRef)
 	require.Error(t, readErr, "rejected forged transaction must not create credential state")
@@ -172,7 +178,9 @@ func TestSignedTransactionRejectsGovernanceAuthoritySpoof(t *testing.T) {
 	}
 
 	txBytes := f.signedTx(t, msg, f.attacker, governanceAddress)
-	_, _, err := f.app.Simulate(txBytes)
+	tx, err := f.txConfig.TxDecoder()(txBytes)
+	require.NoError(t, err)
+	_, _, err = f.app.SimDeliver(f.txConfig.TxEncoder(), tx)
 	require.Error(t, err, "an ordinary wallet must not be able to sign a message as the governance module account")
 	govAuthority := authtypes.NewModuleAddress(govtypes.ModuleName)
 	registerErr := f.keeper.RegisterIssuer(f.ctx, govAuthority, msg.IssuerId, issuerAddress)
