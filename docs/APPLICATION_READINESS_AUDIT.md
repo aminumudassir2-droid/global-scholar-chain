@@ -42,3 +42,8 @@ This reduces accidental exposure; it does not make generated local testnet keys 
 - A GitHub Actions run is a temporary test, not a persistent validator.
 - A successful local four-validator simulation is not an internet testnet.
 - No real-value token, public sale, exchange listing, or mainnet is authorized by this work.
+
+
+## Zero-height export guard (4 December 2026)
+
+The application now explicitly rejects `ExportAppStateAndValidators(forZeroHeight=true)` with a clear error until a reviewed emission-schedule migration exists. Height-preserving exports remain available through the existing path. A unit test covers both accepted height-preserving mode and rejected zero-height mode. This is a fail-closed safety guard, not a complete export/import or restart certification; those end-to-end tests remain required.
