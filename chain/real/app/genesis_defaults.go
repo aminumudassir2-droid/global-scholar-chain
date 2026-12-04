@@ -75,7 +75,7 @@ func validateGSCGenesisSupply(state map[string]json.RawMessage) error {
 	}
 
 	var bankState struct {
-		Supply []struct {
+		Supply *[]struct {
 			Denom  string `json:"denom"`
 			Amount string `json:"amount"`
 		} `json:"supply"`
@@ -84,8 +84,12 @@ func validateGSCGenesisSupply(state map[string]json.RawMessage) error {
 		return fmt.Errorf("decode bank genesis: %w", err)
 	}
 
+	if bankState.Supply == nil {
+		return fmt.Errorf("bank genesis is missing the supply field")
+	}
+
 	var nativeSupply uint64
-	for _, coin := range bankState.Supply {
+	for _, coin := range *bankState.Supply {
 		if coin.Denom != gscemission.BaseDenom {
 			continue
 		}

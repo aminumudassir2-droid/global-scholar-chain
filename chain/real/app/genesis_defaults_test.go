@@ -54,3 +54,9 @@ func TestApplyGSCGenesisDefaultsRejectsInvalidNativeSupplyAmount(t *testing.T) {
 	_, err := applyGSCGenesisDefaults(appJSON)
 	require.ErrorContains(t, err, "invalid GSC genesis supply amount")
 }
+
+func TestApplyGSCGenesisDefaultsRejectsMissingBankSupplyField(t *testing.T) {
+	appJSON := []byte(`{"bank":{},"gov":{"params":{}}}`)
+	_, err := applyGSCGenesisDefaults(appJSON)
+	require.ErrorContains(t, err, "bank genesis is missing the supply field")
+}
