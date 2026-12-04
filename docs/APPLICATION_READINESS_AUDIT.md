@@ -42,3 +42,29 @@ This reduces accidental exposure; it does not make generated local testnet keys 
 - A GitHub Actions run is a temporary test, not a persistent validator.
 - A successful local four-validator simulation is not an internet testnet.
 - No real-value token, public sale, exchange listing, or mainnet is authorized by this work.
+
+
+## IBC and module-account mint-permission review (4 December 2026)
+
+A source review of `chain/real/app/app_config.go`, `chain/real/app/app.go`, `chain/real/app/ibc.go`, and `chain/real/x/gscemission/module/module.go` found:
+
+- Three module accounts currently have `Minter`: the GSC emission module, the standard Cosmos SDK mint module, and the IBC transfer module. A regression test now allow-lists exactly these three accounts so a future module cannot silently gain mint authority.
+- The standard SDK mint module's injected `MintFn` is a no-op. Its Minter permission remains configured for module compatibility; this is not equivalent to proving every future upgrade or code path is harmless.
+- The GSC emission module checks the bank keeper's current native `ugsc` supply plus the proposed block reward against the 21,000,000 GSC maximum before minting. Its emission reserve is separately capped at 10,500,000 GSC.
+- IBC transfer retains Minter/Burner permissions. This is expected for ICS-20 voucher-token handling, but source inspection alone does **not** prove that native `ugsc` cannot be minted through every IBC v1/v2 receive, return, middleware, or upgrade path. Do not remove these permissions blindly: doing so can break IBC transfers. Dedicated end-to-end tests must exercise native `ugsc` leaving and returning, foreign voucher receipt, and denomination-trace handling, and assert native `ugsc` supply is unchanged except for the authorized GSC emission path.
+- The app's custom IBC keeper is constructed with the bank keeper and the transfer v1 and v2 routes are registered. These are additional reasons to test both IBC versions rather than rely on a unit test of the permission list.
+
+### New regression coverage
+
+`chain/real/app/module_minter_permissions_test.go` asserts that only the reviewed emission, SDK mint, and IBC transfer module accounts have Minter permission; it also checks the expected IBC Minter/Burner and GSC emission Minter permissions. This is a configuration regression guard, **not** an end-to-end IBC/native-supply proof.
+
+### Outstanding supply-safety proof
+
+1. Add app-level tests that run actual block execution and verify a reward at the cap is rejected without committing either emission state or bank supply.
+2. Add IBC v1 and v2 transfer tests for native `ugsc` return/unescrow and foreign voucher mint/burn; compare native `ugsc` supply before and after each operation.
+3. Audit governance/upgrade handlers and every direct bank keeper `MintCoins` call. Verify no module account other than the reviewed emission path can mint native `ugsc`.
+4. Exercise export/import and restart at non-zero height, including the persisted emission state.
+
+### CI evidence correction
+
+PR #7's observed commit status was Vercel deployment success only. No GitHub Actions Go test run was present for that PR head at the time of this audit. A Vercel success must not be described as a successful Go test or Cosmos chain test. Keep PR #7 unmerged until the relevant Go tests run and pass.
