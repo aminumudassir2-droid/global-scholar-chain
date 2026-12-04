@@ -104,9 +104,9 @@ Example:
 			// If the flag string is invalid, the amount will default to 100000000.
 			if s, err := cmd.Flags().GetString(flagValidatorsStakeAmount); err == nil {
 				for _, amount := range strings.Split(s, ",") {
-					a, ok := math.NewIntFromString(amount)
-					if !ok {
-						continue
+					a, ok := math.NewIntFromString(strings.TrimSpace(amount))
+					if !ok || !a.IsPositive() {
+						return fmt.Errorf("invalid validator stake amount %q: every amount must be a positive integer", amount)
 					}
 					args.validatorsStakesAmount[top] = sdk.NewCoin(sdk.DefaultBondDenom, a)
 					top += 1
@@ -128,6 +128,9 @@ Example:
 				}
 			}
 
+			if err := validateTestnetInitArgs(args); err != nil {
+				return err
+			}
 			return initTestnetFiles(clientCtx, cmd, config, mbm, genBalIterator, args)
 		},
 	}
@@ -527,4 +530,49 @@ func generateRandomString(length int) string {
 		b[i] = charset[seededRand.Intn(len(charset))]
 	}
 	return string(b)
+}
+
+
+// validateTestnetInitArgs fails closed on unsafe or incomplete local testnet
+// configuration before any node directories or keys are generated.
+func validateTestnetInitArgs(args initArgs) error {
+	if args.numValidators < 1 || args.numValidators > 100 {
+		return fmt.Errorf("validator count must be between 1 and 100")
+	}
+	if strings.TrimSpace(args.outputDir) == "" {
+		return fmt.Errorf("testnet output directory must not be empty")
+	}
+	if args.nodeDirPrefix == "" || filepath.Base(args.nodeDirPrefix) != args.nodeDirPrefix ||
+		strings.ContainsAny(args.nodeDirPrefix, `/\\`) || args.nodeDirPrefix == "." || args.nodeDirPrefix == ".." {
+		return fmt.Errorf("node directory prefix must be a simple name without path separators")
+	}
+	if strings.TrimSpace(args.startingIPAddress) == "" {
+		return fmt.Errorf("starting IP address or hostname must not be empty")
+	}
+	if len(args.ports) != args.numValidators {
+		return fmt.Errorf("expected exactly %d RPC ports, got %d", args.numValidators, len(args.ports))
+	}
+
+	seenPorts := make(map[int]struct{}, args.numValidators)
+	for i := 0; i < args.numValidators; i++ {
+		portText, ok := args.ports[i]
+		if !ok {
+			return fmt.Errorf("RPC port is missing for validator %d", i)
+		}
+		port, err := strconv.Atoi(portText)
+		if err != nil || port < 1 || port > 65535 {
+			return fmt.Errorf("invalid RPC port %q for validator %d: port must be between 1 and 65535", portText, i)
+		}
+		if _, exists := seenPorts[port]; exists {
+			return fmt.Errorf("RPC port %d is duplicated", port)
+		}
+		seenPorts[port] = struct{}{}
+
+		if stake, exists := args.validatorsStakesAmount[i]; exists {
+			if !stake.Amount.IsPositive() || stake.Denom != sdk.DefaultBondDenom {
+				return fmt.Errorf("validator %d stake must be a positive amount in %s", i, sdk.DefaultBondDenom)
+			}
+		}
+	}
+	return nil
 }
