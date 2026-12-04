@@ -8,7 +8,7 @@ import (
 )
 
 func TestApplyGSCGenesisDefaultsSetsGovernanceThresholdAndPreservesUint64Strings(t *testing.T) {
-	appJSON := []byte(`{"auth":{},"gov":{"starting_proposal_id":"1","params":{"threshold":"0.5","min_deposit":[{"denom":"stake","amount":"1"}]}}}`)
+	appJSON := []byte(`{"auth":{},"bank":{"supply":[]},"gov":{"starting_proposal_id":"1","params":{"threshold":"0.5","min_deposit":[{"denom":"stake","amount":"1"}]}}}`)
 
 	updated, err := applyGSCGenesisDefaults(appJSON)
 	require.NoError(t, err)
@@ -32,7 +32,25 @@ func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceState(t *testing.T) {
 }
 
 func TestApplyGSCGenesisDefaultsRejectsMissingGovernanceParams(t *testing.T) {
-	appJSON := []byte(`{"gov":{"starting_proposal_id":"1"}}`)
+	appJSON := []byte(`{"bank":{"supply":[]},"gov":{"starting_proposal_id":"1"}}`)
 	_, err := applyGSCGenesisDefaults(appJSON)
 	require.ErrorContains(t, err, "missing params")
+}
+
+func TestApplyGSCGenesisDefaultsRejectsNativeSupplyAboveMaximum(t *testing.T) {
+	appJSON := []byte(`{"bank":{"supply":[{"denom":"ugsc","amount":"2100000000000001"}]},"gov":{"params":{}}}`)
+	_, err := applyGSCGenesisDefaults(appJSON)
+	require.ErrorContains(t, err, "GSC genesis native supply exceeds maximum")
+}
+
+func TestApplyGSCGenesisDefaultsAcceptsNativeSupplyAtMaximum(t *testing.T) {
+	appJSON := []byte(`{"bank":{"supply":[{"denom":"ugsc","amount":"2100000000000000"}]},"gov":{"params":{}}}`)
+	_, err := applyGSCGenesisDefaults(appJSON)
+	require.NoError(t, err)
+}
+
+func TestApplyGSCGenesisDefaultsRejectsInvalidNativeSupplyAmount(t *testing.T) {
+	appJSON := []byte(`{"bank":{"supply":[{"denom":"ugsc","amount":"not-a-number"}]},"gov":{"params":{}}}`)
+	_, err := applyGSCGenesisDefaults(appJSON)
+	require.ErrorContains(t, err, "invalid GSC genesis supply amount")
 }
