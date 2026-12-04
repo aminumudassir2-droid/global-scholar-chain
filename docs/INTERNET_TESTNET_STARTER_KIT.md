@@ -6,7 +6,7 @@
 
 The `foundation/phase-1-starter` codebase contains a Cosmos SDK application and CometBFT node. Local block-production tests are development evidence only. No public validator fleet, public genesis, persistent production hosting, or public RPC endpoint has been verified.
 
-The application has a GSC emission helper and keeper, but the repository's deployment plan still identifies integration and review gates before coin genesis. Do not infer that the 21,000,000 GSC cap is already enforced end-to-end merely because arithmetic helpers exist. The standard Cosmos SDK mint module is registered with its mint hook disabled; this must be verified in a full application-level test and reviewed before public genesis.
+The current application wiring registers the GSC emission module as a BeginBlocker, routes its reward through the fee collector, sets `ugsc` as the staking denomination, and overrides the standard Cosmos SDK mint hook with a no-op. The emission module also checks the native `ugsc` supply before each positive scheduled mint. These are meaningful implementation steps, but they are not yet proof of complete supply safety: genesis/import supply validation, every possible mint path, full application-level tests, and an independent review must pass before public genesis.
 
 ## Target topology
 
@@ -29,9 +29,9 @@ A no-budget first testnet therefore depends on volunteers running nodes on their
 
 ## Operator key safety
 
-1. Each validator operator generates its own consensus key and node identity locally on its own host.
+1. Each validator operator generates its own consensus key and node identity locally on its own host. The repository's `reald multi-node` helper is for local integration testing only: it creates all validator directories and keys on one machine, so do not use its output as the key-generation process for independent public operators.
 2. Operators share only public node IDs, public peer addresses, and public consensus addresses as required.
-3. Never send mnemonics, private validator keys, SSH private keys, or signing secrets to the project founder, GitHub, CI logs, chat, or a shared drive.
+3. Never send mnemonics, private validator keys, SSH private keys, or signing secrets to the project founder, GitHub, CI logs, chat, or a shared drive. The multi-node helper was hardened to stop writing generated account mnemonics into plaintext `key_seed.json` files; still treat its local keyring and node directories as sensitive.
 4. Never copy one validator's private key to another host or run the same consensus key on two active nodes.
 5. Back up keys securely offline. Agree an incident and key-rotation process before launch.
 
