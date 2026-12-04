@@ -290,7 +290,7 @@ func initTestnetFiles(
 		if err != nil {
 			return err
 		}
-		file = filepath.Join(gentxsDir, fmt.Sprintf("%v.json", "gentx-"+nodeIDs[i]))
+		file := filepath.Join(gentxsDir, fmt.Sprintf("%v.json", "gentx-"+nodeIDs[i]))
 		gentxsFiles = append(gentxsFiles, file)
 		if err := writeFile(file, gentxsDir, txBz); err != nil {
 			return err
