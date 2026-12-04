@@ -1,0 +1,27 @@
+version: 1
+validation: sovereign
+default_denom: ugsc
+accounts:
+- name: alice
+  coins:
+  - 20000token
+  - 200000000ugsc
+- name: bob
+  coins:
+  - 10000token
+  - 200000000ugsc
+client:
+  openapi:
+    path: docs/static/openapi.json
+faucet:
+  name: bob
+  coins:
+  - 5token
+  - 100000ugsc
+validators:
+- name: alice
+  bonded: 100000000ugsc
+- name: validator1
+  bonded: 200000000ugsc
+- name: validator2
+  bonded: 100000000ugsc

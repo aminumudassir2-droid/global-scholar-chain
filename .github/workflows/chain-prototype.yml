@@ -1,0 +1,36 @@
+name: GSC chain prototype tests
+
+on:
+  push:
+    branches:
+      - foundation/phase-1-starter
+    paths:
+      - "chain/**"
+      - ".github/workflows/chain-prototype.yml"
+  pull_request:
+    paths:
+      - "chain/**"
+      - ".github/workflows/chain-prototype.yml"
+  workflow_dispatch:
+
+jobs:
+  credential-domain-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: chain
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.11"
+          cache: true
+          cache-dependency-path: chain/go.mod
+      - name: Format Go source
+        run: gofmt -w $(find . -name '*.go' -type f)
+      - name: Resolve and verify Go module dependencies
+        run: go mod tidy
+      - name: Run chain package tests
+        run: go test ./...

@@ -1,0 +1,13 @@
+syntax = "proto3";
+package real.gscemission.module.v1;
+
+import "cosmos/app/v1alpha1/module.proto";
+
+option go_package = "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module/types";
+
+// Module is the dependency-injection configuration for the GSC emission module.
+message Module {
+  option (cosmos.app.v1alpha1.module) = {
+    go_import: "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission/module"
+  };
+}

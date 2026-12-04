@@ -1,0 +1,193 @@
+name: Bootstrap GSC Cosmos SDK application
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - foundation/phase-1-starter
+    paths:
+      - ".github/workflows/bootstrap-gsc-chain.yml"
+      - "chain/real/proto/real/credential/v1/tx.proto"
+      - "chain/real/proto/real/gscemission/module/v1/module.proto"
+      - "chain/real/proto/buf.gen.gogo.yaml"
+      - "chain/real/buf.yaml"
+      - "chain/real/buf.lock"
+      - "chain/real/app/app.go"
+      - "chain/real/app/app_config.go"
+      - "chain/real/app/genesis_defaults.go"
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out GSC feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: foundation/phase-1-starter
+          persist-credentials: true
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.7"
+          check-latest: true
+
+      - name: Generate the real Cosmos SDK chain application
+        working-directory: chain
+        run: |
+          if [ -d real ]; then
+            echo "chain/real already exists; reusing the generated application."
+            test -f real/go.mod
+            test -f real/cmd/reald/main.go
+            test -f real/x/credential/module/module.go
+          else
+            ignite cosmos scaffold chain github.com/aminumudassir2-droid/global-scholar-chain/chain/real --address-prefix gsc --no-module --skip-git --path real
+            ignite cosmos scaffold module credential --dep auth --path real --yes
+          fi
+          test -f real/go.mod
+
+      - name: Confirm the original credential transaction is present
+        working-directory: chain
+        run: |
+          grep -R -n "MsgAttestCredential" real/x/credential/types --include='*.go'
+          test -f real/proto/real/credential/v1/tx.proto
+          test -f real/x/credential/types/tx.pb.go
+
+      - name: Generate protobuf and gRPC code including governance issuer registration
+        working-directory: chain/real
+        env:
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          grep -q "rpc RegisterIssuer(MsgRegisterIssuer)" proto/real/credential/v1/tx.proto
+          grep -q "message MsgRegisterIssuer" proto/real/credential/v1/tx.proto
+          echo "Updating pinned Buf dependencies and generating Go protobuf/gRPC sources directly."
+          # Avoid Ignite's internal Go-command wrapper, which currently fails
+          # before invoking Buf. The scaffold already includes Buf v2 and its
+          # local Go plugin tools in go.mod.
+          go tool buf dep update
+          go tool buf generate proto --template proto/buf.gen.gogo.yaml
+          echo "Generated protobuf files:"
+          find . -name '*tx*.pb.go' -o -name '*tx*_grpc.pb.go'
+
+          # Buf emits the gocosmos output under the proto package path
+          # (real/credential/v1), while the Go module's hand-written keeper
+          # imports x/credential/types. The generated file declares package
+          # types and contains both protobuf messages and the gRPC Msg service.
+          test -f real/credential/v1/tx.pb.go
+          cp -f real/credential/v1/tx.pb.go x/credential/types/tx.pb.go
+
+          # Copy the generated dependency-injection config message into the
+          # GSC emission module's Go types package.
+          test -f real/gscemission/module/v1/module.pb.go
+          mkdir -p x/gscemission/module/types
+          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
+
+          echo "Checking generated RegisterIssuer symbols in the real Go package:"
+          test -f x/credential/types/tx.pb.go
+          grep -R -n "MsgRegisterIssuer" x/credential/types --include='*.go'
+          grep -R -n "RegisterIssuer(context.Context" x/credential/types --include='*.go'
+
+      - name: Build and test GSC blockchain application
+        working-directory: chain/real
+        run: |
+          go mod tidy
+          go test ./...
+          go build -o "$RUNNER_TEMP/reald" ./cmd/reald
+          test -x "$RUNNER_TEMP/reald"
+          "$RUNNER_TEMP/reald" version
+
+      - name: Initialize a four-validator local GSC testnet
+        working-directory: chain/real
+        run: |
+          mkdir -p "$RUNNER_TEMP/gsc-local-testnet"
+          "$RUNNER_TEMP/reald" multi-node --v 4 --output-dir "$RUNNER_TEMP/gsc-local-testnet" --chain-id gsc-local-1 --keyring-backend test
+          for index in 0 1 2 3; do
+            NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
+            test -f "$NODE_HOME/config/config.toml"
+            test -f "$NODE_HOME/config/genesis.json"
+            test -f "$NODE_HOME/config/priv_validator_key.json"
+            # Each local CometBFT node needs a distinct profiling port.
+            PPROF_PORT=$((6060 + index))
+            if grep -q '^pprof_laddr = ' "$NODE_HOME/config/config.toml"; then
+              sed -i "s|^pprof_laddr = .*|pprof_laddr = \"127.0.0.1:${PPROF_PORT}\"|" "$NODE_HOME/config/config.toml"
+            else
+              echo "pprof_laddr = \"127.0.0.1:${PPROF_PORT}\"" >> "$NODE_HOME/config/config.toml"
+            fi
+            echo "Prepared validator${index} with pprof port ${PPROF_PORT}"
+          done
+
+      - name: Start all four local validators and verify committed blocks
+        working-directory: chain/real
+        shell: bash
+        run: |
+          set -euo pipefail
+          PIDS=()
+          HOMES=()
+          RPCS=()
+          for index in 0 1 2 3; do
+            NODE_HOME="$RUNNER_TEMP/gsc-local-testnet/validator${index}"
+            RPC_ADDR="$(awk 'index($0, "[rpc]") == 1 {inside=1; next} substr($0,1,1) == "[" {inside=0} inside && /^laddr = / {gsub(/"/,"",$3); print $3; exit}' "$NODE_HOME/config/config.toml")"
+            test -n "$RPC_ADDR"
+            # CometBFT config uses tcp://, while curl requires http://.
+            RPC_ADDR="${RPC_ADDR/tcp:\/\//http:\/\/}"
+            "$RUNNER_TEMP/reald" start --home "$NODE_HOME" >"$RUNNER_TEMP/gsc-validator${index}.log" 2>&1 &
+            PIDS+=("$!")
+            HOMES+=("$NODE_HOME")
+            RPCS+=("$RPC_ADDR")
+            echo "Started validator${index} at $RPC_ADDR"
+          done
+          cleanup() {
+            for pid in "${PIDS[@]}"; do kill "$pid" 2>/dev/null || true; done
+            for pid in "${PIDS[@]}"; do wait "$pid" 2>/dev/null || true; done
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 90); do
+            ALL_READY=1
+            for index in 0 1 2 3; do
+              STATUS_JSON="$(curl --silent --max-time 2 "${RPCS[$index]}/status" || true)"
+              HEIGHT="$(printf '%s' "$STATUS_JSON" | jq -r '.result.sync_info.latest_block_height // "0"' 2>/dev/null || echo 0)"
+              if ! [[ "$HEIGHT" =~ ^[0-9]+$ ]] || [ "$HEIGHT" -lt 1 ]; then
+                ALL_READY=0
+              else
+                echo "validator${index} committed block $HEIGHT"
+              fi
+            done
+            if [ "$ALL_READY" -eq 1 ]; then
+              echo "All four local GSC validators are producing/observing committed blocks."
+              exit 0
+            fi
+            for index in 0 1 2 3; do
+              if ! kill -0 "${PIDS[$index]}" 2>/dev/null; then
+                cat "$RUNNER_TEMP/gsc-validator${index}.log"
+                exit 1
+              fi
+            done
+            sleep 2
+          done
+          for index in 0 1 2 3; do cat "$RUNNER_TEMP/gsc-validator${index}.log"; done
+          exit 1
+
+      - name: Preserve generated source for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gsc-generated-chain
+          path: chain/real/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Commit generated chain application
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chain/real
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            exit 0
+          fi
+          git commit -m "Generate GSC governance issuer transaction"
+          git push origin foundation/phase-1-starter

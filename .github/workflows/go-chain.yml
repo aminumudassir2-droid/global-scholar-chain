@@ -1,0 +1,51 @@
+name: GSC Go Chain Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "chain/real/**"
+      - ".github/workflows/go-chain.yml"
+  push:
+    branches: ["foundation/**"]
+    paths:
+      - "chain/real/**"
+      - ".github/workflows/go-chain.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gsc-go-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Go tests (Cosmos SDK chain)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: chain/real/go.mod
+          cache-dependency-path: chain/real/go.sum
+
+      - name: Download Go modules
+        working-directory: chain/real
+        run: go mod download
+
+      - name: Generate GSC protobuf sources required by the app
+        working-directory: chain/real
+        run: |
+          go tool buf dep update
+          go tool buf generate proto --template proto/buf.gen.gogo.yaml
+          test -f real/gscemission/module/v1/module.pb.go
+          mkdir -p x/gscemission/module/types
+          cp -f real/gscemission/module/v1/module.pb.go x/gscemission/module/types/module.pb.go
+
+      - name: Run all chain tests
+        working-directory: chain/real
+        run: go test ./...
