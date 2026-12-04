@@ -3,6 +3,9 @@ package app
 import (
 	"encoding/json"
 	"fmt"
+	"strconv"
+
+	gscemission "github.com/aminumudassir2-droid/global-scholar-chain/chain/real/x/gscemission"
 )
 
 // applyGSCGenesisDefaults applies consensus-critical GSC defaults exactly once,
@@ -35,6 +38,10 @@ func applyGSCGenesisDefaults(appState []byte) ([]byte, error) {
 		return nil, fmt.Errorf("decode governance params: %w", err)
 	}
 
+	if err := validateGSCGenesisSupply(state); err != nil {
+		return nil, err
+	}
+
 	// Require at least 67% YES voting power for ordinary governance proposals.
 	thresholdJSON, _ := json.Marshal("0.67")
 	params["threshold"] = thresholdJSON
@@ -56,4 +63,40 @@ func applyGSCGenesisDefaults(appState []byte) ([]byte, error) {
 		return nil, fmt.Errorf("encode application genesis: %w", err)
 	}
 	return updatedState, nil
+}
+
+// validateGSCGenesisSupply rejects a genesis state that starts above GSC's
+// native-denomination supply ceiling. The bank module separately validates
+// that its declared supply matches the sum of genesis account balances.
+func validateGSCGenesisSupply(state map[string]json.RawMessage) error {
+	bankJSON, ok := state["bank"]
+	if !ok {
+		return fmt.Errorf("application genesis is missing the bank module state")
+	}
+
+	var bankState struct {
+		Supply []struct {
+			Denom  string `json:"denom"`
+			Amount string `json:"amount"`
+		} `json:"supply"`
+	}
+	if err := json.Unmarshal(bankJSON, &bankState); err != nil {
+		return fmt.Errorf("decode bank genesis: %w", err)
+	}
+
+	var nativeSupply uint64
+	for _, coin := range bankState.Supply {
+		if coin.Denom != gscemission.BaseDenom {
+			continue
+		}
+		amount, err := strconv.ParseUint(coin.Amount, 10, 64)
+		if err != nil {
+			return fmt.Errorf("invalid GSC genesis supply amount %q: %w", coin.Amount, err)
+		}
+		if amount > gscemission.MaximumSupply-nativeSupply {
+			return fmt.Errorf("GSC genesis native supply exceeds maximum of %d ugsc", gscemission.MaximumSupply)
+		}
+		nativeSupply += amount
+	}
+	return nil
 }
