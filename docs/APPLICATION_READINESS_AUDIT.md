@@ -7,7 +7,7 @@
 ## Verified implementation
 
 - `chain/real/app/config.go` sets `sdk.DefaultBondDenom = "ugsc"` and the `gsc` address prefixes.
-- `chain/real/app/app.go` supplies a no-op `mintkeeper.MintFn` for the standard Cosmos SDK mint module.
+- `chain/real/app/app.go` supplies a no-op `mintkeeper.MintFn` for the standard Cosmos SDK mint module. Its custom InitChainer calls `applyGSCGenesisDefaults` before the SDK's normal module InitChain sequence, so the GSC genesis supply checks are on the application initialization path.
 - `chain/real/app/app_config.go` registers the GSC emission module in BeginBlockers before distribution, and registers it for genesis initialization.
 - `chain/real/x/gscemission/module/module.go` processes each block sequentially, checks the current native `ugsc` supply against the 21,000,000 GSC ceiling before a positive reward mint, mints to the GSC emission module account, and transfers the reward to the fee collector.
 - `chain/real/x/gscemission/keeper/keeper.go` stores the emission schedule, cumulative emitted amount, and last processed height together in one collection item; it rejects duplicate and non-sequential block heights.
@@ -29,6 +29,12 @@ This reduces accidental exposure; it does not make generated local testnet keys 
 6. **Reproducible CI:** formatting, protobuf generation, dependency verification, `go test ./...`, and daemon build passed on the supply-guard PR. The bootstrap workflow also passed its local four-validator test: validators 0–3 each reported committed block 1. This was a temporary GitHub Actions simulation on one runner, not four independent internet hosts. Race tests and long-running resilience tests remain outstanding.
 7. **External operator readiness:** recruit independent operators, exchange only public node information, verify a canonical genesis checksum, and prove matching chain ID, height, and app hash across separate hosts.
 8. **Gateway hardening:** deploy a separate read-only RPC/API gateway with TLS, rate limits, request limits, monitoring, and external reachability tests. Keep validator RPC, gRPC, metrics, and admin interfaces private.
+
+## Recent CI evidence
+
+- Local testnet generator validation PR #4 was merged after both chain prototype tests and full Cosmos SDK application tests passed, including daemon build.
+- Strict genesis bank-supply PR #5 was merged after both chain prototype tests and full Cosmos SDK application tests passed, including daemon build.
+- These checks establish code/test success in CI, not independent validator hosting or a public network.
 
 ## Explicit non-claims
 
