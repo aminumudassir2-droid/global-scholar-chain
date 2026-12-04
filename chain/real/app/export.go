@@ -18,6 +18,9 @@ import (
 // ExportAppStateAndValidators exports the state of the application for a genesis
 // file.
 func (app *App) ExportAppStateAndValidators(forZeroHeight bool, jailAllowedAddrs, modulesToExport []string) (servertypes.ExportedApp, error) {
+	if err := validateGSCExportMode(forZeroHeight); err != nil {
+		return servertypes.ExportedApp{}, err
+	}
 	// as if they could withdraw from the start of the next block
 	ctx := app.NewContextLegacy(true, cmtproto.Header{Height: app.LastBlockHeight()})
 
@@ -253,4 +256,15 @@ func (app *App) prepForZeroHeightGenesis(ctx sdk.Context, jailAllowedAddrs []str
 		panic(err)
 	}
 
+}
+
+// validateGSCExportMode prevents exporting a running GSC chain as a fresh
+// zero-height chain until the emission schedule has a reviewed migration path.
+// The emission module tracks the last processed block and its halving schedule;
+// resetting only staking/distribution heights would leave emission state stale.
+func validateGSCExportMode(forZeroHeight bool) error {
+	if forZeroHeight {
+		return fmt.Errorf("GSC zero-height export is disabled: emission schedule migration is not implemented; export at the current height instead")
+	}
+	return nil
 }
