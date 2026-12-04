@@ -233,22 +233,11 @@ func initTestnetFiles(
 			return err
 		}
 
-		addr, secret, err := testutil.GenerateSaveCoinKey(kb, nodeDirName, "", true, algo)
+		// Keep the generated account key in the node-local keyring only.
+		// Never write its mnemonic/seed phrase into a plaintext file.
+		addr, _, err := testutil.GenerateSaveCoinKey(kb, nodeDirName, "", true, algo)
 		if err != nil {
 			_ = os.RemoveAll(args.outputDir)
-			return err
-		}
-
-		info := map[string]string{"secret": secret}
-
-		cliPrint, err := json.Marshal(info)
-		if err != nil {
-			return err
-		}
-
-		// save private key seed words
-		file := filepath.Join(nodeDir, fmt.Sprintf("%v.json", "key_seed"))
-		if err := writeFile(file, nodeDir, cliPrint); err != nil {
 			return err
 		}
 
@@ -301,7 +290,7 @@ func initTestnetFiles(
 		if err != nil {
 			return err
 		}
-		file = filepath.Join(gentxsDir, fmt.Sprintf("%v.json", "gentx-"+nodeIDs[i]))
+		file := filepath.Join(gentxsDir, fmt.Sprintf("%v.json", "gentx-"+nodeIDs[i]))
 		gentxsFiles = append(gentxsFiles, file)
 		if err := writeFile(file, gentxsDir, txBz); err != nil {
 			return err

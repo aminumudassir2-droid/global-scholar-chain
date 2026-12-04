@@ -1,6 +1,6 @@
 // Package gscemission contains deterministic fixed-supply reward arithmetic.
-// The approved parameters below are for testnet configuration only. This package
-// is not yet wired into the application minting or staking lifecycle.
+// The approved parameters below are for testnet configuration only. The GSC
+// emission module uses this arithmetic in the application BeginBlock lifecycle.
 package gscemission
 
 import "errors"
