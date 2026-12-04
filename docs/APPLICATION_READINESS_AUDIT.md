@@ -42,3 +42,24 @@ This reduces accidental exposure; it does not make generated local testnet keys 
 - A GitHub Actions run is a temporary test, not a persistent validator.
 - A successful local four-validator simulation is not an internet testnet.
 - No real-value token, public sale, exchange listing, or mainnet is authorized by this work.
+
+
+## Additional source-review findings (4 December 2026)
+
+### Emission and mint authority
+
+- The standard Cosmos SDK mint module is configured with a no-op mint function, and its BeginBlocker is retained only for compatibility.
+- The GSC emission module account has the Minter permission; the standard mint module also retains its standard minter/burner permissions. The emission module is therefore intended to be the only active native-coin reward minter, but this must be verified with end-to-end tests against the exact pinned SDK version.
+- The IBC transfer module account also has Minter and Burner permissions. ICS-20 normally mints voucher denominations (trace-hash denoms) rather than the source chain's native ugsc; nevertheless, native-denomination minting through IBC must be explicitly ruled out with integration tests before claiming that the GSC emission module is the only possible native ugsc mint path.
+- The configured BeginBlock order runs GSC emission before the distribution module, so the scheduled reward is transferred to the fee collector before distribution processes collected fees. This ordering is intentional, but the actual validator/delegator reward split still needs economic review and tests.
+- The supply check in the emission module checks current ugsc bank supply plus the proposed reward against MaximumSupply. It does not, by itself, prove all other possible supply mutation routes are closed.
+
+### Export and zero-height restart hazard
+
+The custom emission module exports LastProcessedBlock and HasProcessedBlock as genesis state. The app's zero-height export path calls the generic module export after resetting standard staking/distribution state, but the inspected prepForZeroHeightGenesis path does not reset the GSC emission module's stored processed-block height. Therefore a zero-height export of an already-running chain can carry (for example) LastProcessedBlock > 0 into a new chain that starts at block 1. The emission keeper requires the next processed height to be exactly the previous height plus one, so that exported chain may fail at its first BeginBlock. **Treat zero-height export/restart as unsupported until a dedicated, reviewed migration/reset design and regression test are implemented.** Do not use zero-height export to launch or restart a public network.
+
+A normal height-preserving export/import is a separate path and still requires an end-to-end restart test proving that bank supply, emission Emitted, and the last processed height remain consistent.
+
+### Testnet key and network configuration observations
+
+The local multi-node generator stores account signing keys in each node's local keyring and no longer writes the returned mnemonic to a plaintext seed file. This is a useful local test improvement, but the generator creates all nodes on one host and must not be presented as a secure public operator onboarding workflow. Public validator operators must create and protect their own consensus keys independently; never distribute a generated validator private key or account mnemonic through GitHub, chat, or a shared archive.
