@@ -21,12 +21,12 @@ This reduces accidental exposure; it does not make generated local testnet keys 
 
 ## Remaining blockers before any public testnet
 
-1. **Genesis supply invariant:** add and test application-level validation that rejects a genesis/import state whose total native `ugsc` supply exceeds the protocol ceiling. The BeginBlock reward check alone is not a complete genesis invariant.
+1. **Genesis supply invariant:** the application InitChain path now rejects declared native `ugsc` bank supply above the 21,000,000 GSC ceiling. Tests cover above-cap rejection, exact-cap acceptance, and malformed amounts. The Cosmos SDK bank module remains responsible for checking that declared supply matches genesis account balances. Imported-state, upgrade, and export/restart scenarios still need dedicated end-to-end tests.
 2. **Mint-path audit:** trace all modules, module-account permissions, IBC flows, upgrade handlers, and any custom keeper that could mint or alter native `ugsc`; prove no path can bypass the cap.
 3. **End-to-end emission tests:** test the actual App through block execution, including minting, fee-collector transfer, distribution, reserve exhaustion, replay/restart, export/import, and failed-block rollback. Existing helper/module unit tests are not a substitute.
 4. **Economics finalization:** document genesis allocations, validator/delegator share, fees, commission limits, unbonding, downtime, jail/slashing, and governance. Do not infer that the 21m ceiling defines the allocation schedule.
 5. **Local testnet generator validation:** reject invalid validator counts, malformed/missing port entries, negative/zero stake amounts, and unsafe or ambiguous peer/network configurations. Confirm generated genesis and app configuration are deterministic and contain only valueless testnet allocations.
-6. **Reproducible CI:** run formatting, unit tests, full app tests, race tests where feasible, local four-validator block production, and build on the exact pinned Go toolchain. Confirm PR checks are green before merging.
+6. **Reproducible CI:** formatting, protobuf generation, dependency verification, `go test ./...`, and daemon build passed on the supply-guard PR. The bootstrap workflow also passed its local four-validator test: validators 0–3 each reported committed block 1. This was a temporary GitHub Actions simulation on one runner, not four independent internet hosts. Race tests and long-running resilience tests remain outstanding.
 7. **External operator readiness:** recruit independent operators, exchange only public node information, verify a canonical genesis checksum, and prove matching chain ID, height, and app hash across separate hosts.
 8. **Gateway hardening:** deploy a separate read-only RPC/API gateway with TLS, rate limits, request limits, monitoring, and external reachability tests. Keep validator RPC, gRPC, metrics, and admin interfaces private.
 
