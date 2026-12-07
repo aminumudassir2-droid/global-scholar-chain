@@ -1,146 +1,28 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10150f">
-  <title>GSC Tap Earn</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root{color-scheme:dark;--bg:#10150f;--panel:#1a2118;--line:#303b2c;--gold:#e8c75a;--muted:#aab3a3;--green:#a5d66d}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#28351d 0%,var(--bg) 55%);color:#f5f4eb;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-    main{width:min(100%,520px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
-    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;gap:11px;align-items:center}.logo{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f8e99b,#b88a20);color:#33270b;font-weight:900;font-size:17px;box-shadow:0 0 25px #e8c75a44}.brand strong{display:block;font-size:16px;letter-spacing:.5px}.brand small{color:var(--muted);font-size:11px}.pill{font-size:10px;letter-spacing:.8px;border:1px solid #667344;border-radius:99px;padding:7px 10px;color:#d5e7a9;background:#27331c}
-    .hello{font-size:14px;color:var(--muted);margin:0 0 7px}.headline{font-size:27px;line-height:1.1;margin:0 0 20px;font-weight:800;letter-spacing:-.7px}
-    .balance{background:linear-gradient(135deg,#242d1c,#171e16);border:1px solid #59613b;border-radius:22px;padding:20px;position:relative;overflow:hidden}.balance:after{content:"G";position:absolute;right:10px;top:-28px;font-size:150px;font-weight:900;color:#fff;opacity:.035}.balance-label{font-size:12px;color:var(--muted)}.amount{font-size:35px;font-weight:850;letter-spacing:-1px;margin:8px 0 3px;color:#f8e8a1}.ticker{font-size:12px;color:#c9d19b}
-    .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 20px}.stat{background:#1a2118;border:1px solid var(--line);border-radius:16px;padding:14px}.stat span{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:19px;margin-top:6px}
-    .mine{background:linear-gradient(180deg,#1d2719,#151b13);border:1px solid var(--line);border-radius:22px;padding:20px;text-align:center}.mine h2{font-size:17px;margin:0 0 5px}.mine p{font-size:12px;color:var(--muted);margin:0}.coin-wrap{padding:22px 0 16px}.coin{width:176px;height:176px;border-radius:50%;border:7px solid #f4df87;background:radial-gradient(circle at 34% 25%,#fff5bd 0%,#e9c95f 25%,#b47b1d 72%,#70450f 100%);box-shadow:0 0 0 8px #e9c75d15,0 12px 35px #0009,inset 0 4px 8px #fff9;display:inline-grid;place-items:center;color:#5b410c;font-size:62px;font-weight:950;text-shadow:0 2px 1px #fff8;cursor:pointer;touch-action:manipulation;transition:transform .08s}.coin:active{transform:scale(.94)}.coin:disabled{opacity:.6;cursor:not-allowed}.tap-note{font-size:11px!important;color:#d7dcae!important}
-    .notice{margin-top:15px;border:1px solid #66552a;background:#302919;border-radius:14px;padding:12px;color:#f0dda0;font-size:11px;line-height:1.5}.bar{height:8px;border-radius:20px;background:#303a2b;margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#92c45c,#e8c75a);border-radius:20px}.foot{color:#74806e;text-align:center;font-size:10px;margin-top:20px}
-    .head-actions{display:flex;align-items:center;gap:8px}.settings-open{background:#26311f;border:1px solid #53613b;color:#f5e8ae;border-radius:12px;padding:9px 12px;font-weight:700;font-size:12px}
-    .settings-panel{display:none;margin-top:16px;background:#192117;border:1px solid #3c4933;border-radius:20px;padding:16px;text-align:left}.settings-panel.open{display:block}
-    .settings-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.settings-title h2{font-size:18px;margin:0}.close-settings{border:0;background:#303b2b;color:#fff;border-radius:10px;padding:8px 11px}
-    .settings-group{margin-top:15px}.settings-group h3{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#aab99a;margin:0 0 8px}
-    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #2d3929}.setting-row:last-child{border-bottom:0}.setting-row strong{display:block;font-size:13px}.setting-row small{display:block;color:#9ca894;font-size:10px;margin-top:3px;line-height:1.4}
-    .setting-control{accent-color:#d7b84c;width:18px;height:18px}.setting-select{background:#283323;color:#fff;border:1px solid #536148;border-radius:9px;padding:8px;font-size:12px;max-width:125px}
-    .setting-link{display:block;width:100%;text-align:left;background:#222d1e;border:1px solid #36452e;color:#f2efdf;border-radius:12px;padding:12px;margin-top:8px;font-size:12px}
-    .settings-note{color:#e6d69a;background:#302919;border:1px solid #66552a;padding:10px;border-radius:11px;font-size:10px;line-height:1.5;margin-top:14px}
-    body.light{background:#f3f4eb;color:#20251c}body.light .mine,body.light .stat,body.light .settings-panel{background:#fff;color:#20251c}body.light .balance{background:#e8ecd9}body.light .balance-label,body.light .mine p,body.light .setting-row small{color:#59634f}body.light .setting-row{border-color:#dce2d4}body.light .setting-link{background:#f0f3e9;color:#20251c}
-
-    @media(max-width:360px){.headline{font-size:24px}.coin{width:156px;height:156px}}
-  </style>
-</head>
-<body>
-<main>
-  <header><div class="brand"><div class="logo">GSC</div><div><strong>GSC TAP EARN</strong><small>Global Scholar Chain</small></div></div><div class="head-actions"><div class="pill">TEST MODE</div><button class="settings-open" id="open-settings" type="button">⚙ Settings</button></div></header>
-  <p class="hello" id="hello">Welcome, Miner</p>
-  <h1 class="headline">Your mining journey<br>starts here.</h1>
-  <section class="balance"><div class="balance-label">YOUR GSC BALANCE</div><div class="amount" id="balance">0.00000000</div><div class="ticker">GSC · 8 decimal places</div></section>
-  <section class="stats"><div class="stat"><span>Session taps</span><strong id="taps">0</strong></div><div class="stat"><span>Reward per tap</span><strong>0.001 GSC</strong></div></section>
-  <section class="mine">
-    <h2>Tap the GSC coin</h2><p>Tap preview only — rewards are not being issued yet.</p>
-    <div class="coin-wrap"><button class="coin" id="coin" type="button" aria-label="Preview GSC coin tap">G</button></div>
-    <p class="tap-note" id="tap-note">Mining is currently paused while security testing is completed.</p>
-    <div class="bar"><i></i></div><p>Energy system will be enabled after backend testing.</p>
-  </section>
-  <div class="notice"><strong>Important:</strong> This is the first interface preview. Tap counts on this screen are temporary and do not create GSC, change your balance, or promise a cash value.</div>
-  <section class="settings-panel" id="settings-panel" aria-label="Settings">
-    <div class="settings-title"><h2>⚙ Settings</h2><button class="close-settings" id="close-settings" type="button">Close ✕</button></div>
-    <div class="settings-group"><h3>Account</h3>
-      <div class="setting-row"><div><strong>Telegram profile</strong><small id="profile-detail">Connected through Telegram when available</small></div><span>✓</span></div>
-      <div class="setting-row"><div><strong>Account security</strong><small>One Telegram account per miner. Never share login codes or bot tokens.</small></div><span>🔒</span></div>
-    </div>
-    <div class="settings-group"><h3>App preferences</h3>
-      <div class="setting-row"><div><strong>Language / Harshe</strong><small>Choose the language shown in this app</small></div><select class="setting-select" id="language"><option value="en">English</option><option value="ha">Hausa</option></select></div>
-      <div class="setting-row"><div><strong>Sound effects</strong><small>Play a small sound when tapping the coin</small></div><input class="setting-control" id="sound-setting" type="checkbox"></div>
-      <div class="setting-row"><div><strong>Vibration</strong><small>Vibrate on coin tap where supported</small></div><input class="setting-control" id="vibration-setting" type="checkbox" checked></div>
-      <div class="setting-row"><div><strong>Light appearance</strong><small>Switch between dark and light display</small></div><input class="setting-control" id="theme-setting" type="checkbox"></div>
-    </div>
-    <div class="settings-group"><h3>Mining & rewards</h3>
-      <div class="setting-row"><div><strong>Mining status</strong><small>Paused during security testing. No real rewards are being issued.</small></div><span class="pill">PAUSED</span></div>
-      <div class="setting-row"><div><strong>Tap reward</strong><small>Planned rate, subject to final testing and approval</small></div><strong>0.001 GSC</strong></div>
-      <div class="setting-row"><div><strong>Energy system</strong><small>Daily energy and recovery controls will appear after backend launch.</small></div><span>Coming</span></div>
-      <div class="setting-row"><div><strong>Referral programme</strong><small>Referral links and verified signup rewards are being prepared.</small></div><span>Coming</span></div>
-    </div>
-    <div class="settings-group"><h3>Help & information</h3>
-      <button class="setting-link" id="rules-button" type="button">📘 Mining rules and fair use</button>
-      <button class="setting-link" id="privacy-button" type="button">🛡 Privacy and account safety</button>
-      <button class="setting-link" id="about-button" type="button">ℹ About GSC Tap Earn</button>
-      <p id="help-detail" class="settings-note">Choose an item above to read more. Settings are saved on this device only; account and reward controls will be connected securely to the server later.</p>
-    </div>
-    <div class="settings-note"><strong>Important:</strong> These preferences affect this device only. They do not change your GSC balance, mining status, account data, or reward eligibility.</div>
-  </section>
-  <div class="foot">GSC Tap Earn · One account per Telegram user · Secure rewards coming after testing</div>
-</main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10142c"><title>GSC Tap Earn</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+:root{color-scheme:dark;--bg:#10142c;--panel:#1b2245;--line:#38436f;--gold:#ffdc79;--muted:#aab4d9}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 28%,#343b76,#171d3d 48%,#0b1026);color:#f8f8ff;font-family:system-ui,sans-serif}main{width:min(100%,490px);min-height:100vh;margin:auto;padding:calc(15px + env(safe-area-inset-top)) 17px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column}header,.top,.balance-row,.energy-top,.panel-head{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:10px;align-items:center}.logo{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#fff2ae,#e7a52d);color:#50330b;font-weight:1000;box-shadow:0 5px 18px #f4bb4a44}.brand b{display:block;font-size:14px;letter-spacing:.8px}.brand small,.profile small{display:block;color:var(--muted);font-size:10px}.top{gap:8px}.test{border:1px solid #796a43;background:#393329;color:#ffe29a;border-radius:20px;padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:1px}.settings{width:36px;height:36px;border:1px solid var(--line);border-radius:12px;background:#22294e;color:white;font-size:18px}.profile{display:flex;gap:9px;align-items:center;margin:22px 0 14px}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#76e3d8,#4383bc);color:#102342;font-weight:900}.profile b{font-size:13px}.balance-card{border:1px solid #4c5688;background:linear-gradient(125deg,#282f60,#1b2245);border-radius:20px;padding:16px 18px;box-shadow:0 12px 30px #05091e55}.label{font-size:10px;color:#b8c3ec;letter-spacing:1.3px;font-weight:800}.balance{font-size:31px;font-weight:900;color:#ffe18b;margin-top:7px;letter-spacing:-1px}.unit{border:1px solid #6a6280;border-radius:12px;padding:7px 10px;color:#ffdf87;font-size:12px;font-weight:900}.intro{text-align:center;margin:22px 0 0}.intro h1{font-size:21px;margin:0 0 5px}.intro p{font-size:11px;color:var(--muted);margin:0}.coin-zone{flex:1;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:12px 0}.coin{width:min(58vw,218px);height:min(58vw,218px);border:0;border-radius:50%;background:radial-gradient(circle at 34% 25%,#fff8cb,#ffe58b 16%,#f4bb4c 47%,#d88927 73%,#98511e);box-shadow:0 0 0 8px #ffd86a1b,0 0 0 17px #ffd86a0d,0 18px 35px #05081799,inset 0 5px 9px #fff9,inset 0 -9px 15px #7e3e2788;display:grid;place-items:center;position:relative;touch-action:manipulation;transition:transform .08s}.coin:before{content:"";position:absolute;inset:11px;border-radius:50%;border:3px solid #fff0b5aa;box-shadow:inset 0 0 0 2px #a96525aa}.coin:active{transform:scale(.94)}.coin-mark{z-index:1;font-size:82px;font-weight:1000;color:#8b5019;letter-spacing:-7px;text-shadow:0 2px #fff3c0,0 5px #d88c2b}.coin-caption{margin-top:17px;color:#ffe8a7;font-size:10px;letter-spacing:2px;font-weight:900}.hint{font-size:11px;color:#bac5ed;margin-top:7px}.float{position:absolute;pointer-events:none;color:#ffe18b;font-size:20px;font-weight:1000;animation:rise .65s forwards;text-shadow:0 2px 12px #ffcb4d}@keyframes rise{to{opacity:0;transform:translateY(-65px) scale(1.2)}}.energy{border:1px solid var(--line);background:#171d3a;border-radius:17px;padding:14px 15px;margin:0 0 14px}.energy-title{font-size:12px;font-weight:800}.energy-value{font-size:11px;color:#ffe08a;font-weight:800}.bar{height:9px;background:#30385f;border-radius:20px;overflow:hidden;margin:10px 0 6px}.fill{height:100%;width:100%;background:linear-gradient(90deg,#4fd6c2,#d8ed79,#ffcf5c)}.sub{font-size:9px;color:#9faad0}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.nav button{background:#1b2244;border:1px solid #343e6a;border-radius:14px;padding:10px 4px;color:#dbe1ff;font-size:10px;font-weight:700}.nav span{display:block;font-size:19px;margin-bottom:5px}.notice{border:1px solid #74613a;background:#302b29;border-radius:13px;padding:10px 12px;font-size:10px;line-height:1.45;color:#f6dfa0}.foot{text-align:center;font-size:9px;color:#7782ac;margin-top:12px}.panel{display:none;position:fixed;z-index:5;inset:0;background:#070a18ed;padding:calc(22px + env(safe-area-inset-top)) 16px;overflow:auto}.panel.open{display:block}.inner{max-width:460px;margin:auto;background:#1b2245;border:1px solid #465080;border-radius:20px;padding:18px}.panel-head h2{font-size:18px;margin:0}.close{background:#30395f;border:0;border-radius:10px;padding:8px 11px;color:white}.item{padding:13px 0;border-bottom:1px solid #343d65;font-size:12px;display:flex;justify-content:space-between;gap:10px}.item small{display:block;color:#aab2d3;font-size:10px;margin-top:4px;line-height:1.4}.note{font-size:10px;color:#f3dca0;line-height:1.5;background:#302b29;padding:11px;border-radius:11px;margin-top:14px}@media(max-height:700px){.coin-zone{min-height:220px}.coin{width:165px;height:165px}.coin-mark{font-size:67px}}
+</style></head><body><main>
+<header><div class="brand"><div class="logo">GSC</div><div><b>GSC TAP EARN</b><small>Global Scholar Chain</small></div></div><div class="top"><span class="test">TEST MODE</span><button class="settings" id="settings">⚙</button></div></header>
+<div class="profile"><div class="avatar" id="avatar">G</div><div><b id="miner">Welcome, Miner</b><small>Ready to tap your GSC coin?</small></div></div>
+<section class="balance-card"><div class="label">TOTAL GSC BALANCE</div><div class="balance-row"><div class="balance">0.00000000</div><div class="unit">GSC ◉</div></div></section>
+<div class="intro"><h1>Tap to earn GSC</h1><p>Tap the coin and collect your preview points</p></div>
+<section class="coin-zone" id="zone"><button class="coin" id="coin"><span class="coin-mark">G</span></button><div class="coin-caption">GSC COIN</div><div class="hint">Tap the coin to start</div></section>
+<section class="energy"><div class="energy-top"><span class="energy-title">⚡ Energy</span><span class="energy-value" id="energy-value">1,000 / 1,000</span></div><div class="bar"><div class="fill" id="fill"></div></div><div class="sub">Energy recovery and real mining will activate after secure backend testing.</div></section>
+<nav class="nav"><button data-view="tasks"><span>📋</span>Tasks</button><button data-view="boost"><span>🚀</span>Boost</button><button data-view="friends"><span>👥</span>Friends</button><button data-view="wallet"><span>💼</span>Wallet</button></nav>
+<div class="notice"><b>TEST MODE:</b> Taps are temporary previews only. They do not create GSC, change your wallet balance, or have cash value. Mining is paused until server-side security is complete.</div><div class="foot">GSC Tap Earn · Telegram Mini App</div></main>
+<section class="panel" id="panel"><div class="inner"><div class="panel-head"><h2 id="title">Settings</h2><button class="close" id="close">Close ✕</button></div><div id="content"></div></div></section>
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
-    if (user && user.first_name) document.getElementById("hello").textContent = "Welcome, " + user.first_name;
-  }
-  const $ = (id) => document.getElementById(id);
-  const settingsPanel = $("settings-panel");
-  $("open-settings").addEventListener("click", () => settingsPanel.classList.add("open"));
-  $("close-settings").addEventListener("click", () => settingsPanel.classList.remove("open"));
-  const stored = (key, fallback) => {
-    try { const value = localStorage.getItem("gsc-" + key); return value === null ? fallback : value; }
-    catch { return fallback; }
-  };
-  const save = (key, value) => { try { localStorage.setItem("gsc-" + key, value); } catch {} };
-  $("language").value = stored("language", "en");
-  $("sound-setting").checked = stored("sound", "false") === "true";
-  $("vibration-setting").checked = stored("vibration", "true") === "true";
-  $("theme-setting").checked = stored("theme", "false") === "true";
-  document.body.classList.toggle("light", $("theme-setting").checked);
-  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-    const u = tg.initDataUnsafe.user;
-    $("profile-detail").textContent = [u.first_name, u.last_name, u.username ? "@" + u.username : ""].filter(Boolean).join(" · ");
-  }
-  $("language").addEventListener("change", (e) => {
-    save("language", e.target.value);
-    const ha = e.target.value === "ha";
-    document.querySelector(".hello").textContent = ha ? "Barka da zuwa, Miner" : "Welcome, Miner";
-    document.querySelector(".headline").innerHTML = ha ? "Tafiyar mining ɗinka<br>ta fara a nan." : "Your mining journey<br>starts here.";
-    document.querySelector(".balance-label").textContent = ha ? "MA'AUNIN GSC ƊINKA" : "YOUR GSC BALANCE";
-    document.querySelector(".mine h2").textContent = ha ? "Danna coin na GSC" : "Tap the GSC coin";
-  });
-  $("sound-setting").addEventListener("change", (e) => save("sound", String(e.target.checked)));
-  $("vibration-setting").addEventListener("change", (e) => save("vibration", String(e.target.checked)));
-  $("theme-setting").addEventListener("change", (e) => {
-    save("theme", String(e.target.checked));
-    document.body.classList.toggle("light", e.target.checked);
-  });
-  const helpText = {
-    rules: "A yi amfani da asusu na gaskiya guda ɗaya. Kada a yi amfani da bots ko dabarun ƙirƙirar taps. A halin yanzu mining yana tsaye kuma taps na gwaji ba sa samar da GSC.",
-    privacy: "Kada ka taɓa raba Telegram login code, password, ko bot token. Za a tabbatar da Telegram identity a server kafin a fara lada. Kada ka saka bayanan sirri a cikin public chat.",
-    about: "GSC Tap Earn wani shiri ne na gwaji da ke haɗa Telegram Mini App da Global Scholar Chain. GSC ba ya da garantin farashi ko darajar kuɗi a wannan mataki."
-  };
-  $("rules-button").addEventListener("click", () => $("help-detail").textContent = helpText.rules);
-  $("privacy-button").addEventListener("click", () => $("help-detail").textContent = helpText.privacy);
-  $("about-button").addEventListener("click", () => $("help-detail").textContent = helpText.about);
-  let sessionTaps = 0;
-  const coin = $("coin");
-  coin.addEventListener("click", () => {
-    sessionTaps += 1;
-    $("taps").textContent = String(sessionTaps);
-    $("tap-note").textContent = "Preview tap " + sessionTaps + " recorded on this screen only.";
-    if ($("vibration-setting").checked && navigator.vibrate) navigator.vibrate(18);
-    if ($("sound-setting").checked) {
-      try {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) {
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.connect(gain); gain.connect(ctx.destination);
-          osc.frequency.value = 660; gain.gain.value = 0.035;
-          osc.start(); osc.stop(ctx.currentTime + 0.06);
-          osc.onended = () => ctx.close();
-        }
-      } catch {}
-    }
-  });
-</script>
-</body>
-</html>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#10142c');tg.setBackgroundColor('#10142c')}catch{}}
+const $=id=>document.getElementById(id),user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+if(user){$('miner').textContent='Welcome, '+(user.first_name||'Miner');$('avatar').textContent=(user.first_name||'G').charAt(0).toUpperCase()}
+let taps=0,energy=1000;function refresh(){$('energy-value').textContent=energy.toLocaleString()+' / 1,000';$('fill').style.width=(energy/10)+'%'}
+$('coin').addEventListener('click',e=>{if(!energy)return;taps++;energy--;refresh();const f=document.createElement('span');f.className='float';f.textContent='+1';const r=$('zone').getBoundingClientRect();f.style.left=(e.clientX-r.left-8)+'px';f.style.top=(e.clientY-r.top-8)+'px';$('zone').appendChild(f);setTimeout(()=>f.remove(),700);if(tg&&tg.HapticFeedback)tg.HapticFeedback.impactOccurred('light')});
+const views={
+settings:['⚙ Settings','<div class="item"><div><b>Telegram account</b><small>'+(user?((user.first_name||'')+' '+(user.username?'@'+user.username:'')):'Open inside Telegram to connect')+'</small></div>✓</div><div class="item"><div><b>Mining status</b><small>Paused while security testing is completed</small></div><b>PAUSED</b></div><div class="item"><div><b>Planned tap reward</b><small>Not currently issued</small></div><b>0.001 GSC</b></div><div class="note">Never share Telegram login codes, passwords or bot tokens. This screen cannot change your real GSC balance.</div>'],
+tasks:['📋 Tasks','<div class="item"><div><b>Daily check-in</b><small>Daily reward feature is coming soon.</small></div>🔒</div><div class="item"><div><b>Community tasks</b><small>Verified tasks will be added after launch.</small></div>🔒</div><div class="note">Tasks and rewards are not active yet.</div>'],
+boost:['🚀 Boost','<div class="item"><div><b>Multitap</b><small>Increase points per tap — planned feature.</small></div>Soon</div><div class="item"><div><b>Energy limit</b><small>Increase maximum energy — planned feature.</small></div>Soon</div><div class="note">Boosts are disabled. No payment is requested.</div>'],
+friends:['👥 Friends','<div class="item"><div><b>Invite friends</b><small>Your personal referral link will appear when server validation is ready.</small></div>Soon</div><div class="note">Referral rewards require genuine, verified registration. No reward is active yet.</div>'],
+wallet:['💼 GSC Wallet','<div class="item"><div><b>Available balance</b><small>Live wallet connection is not active.</small></div>0 GSC</div><div class="item"><div><b>History</b><small>No reward transactions recorded.</small></div>—</div><div class="note">This is not a withdrawable wallet yet. Do not send funds to anyone claiming to activate mining.</div>']
+};
+function show(k){const v=views[k]||views.settings;$('title').textContent=v[0];$('content').innerHTML=v[1];$('panel').classList.add('open')}
+$('settings').onclick=()=>show('settings');$('close').onclick=()=>$('panel').classList.remove('open');$('panel').onclick=e=>{if(e.target===$('panel'))$('panel').classList.remove('open')};document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset.view));
+</script></body></html>
