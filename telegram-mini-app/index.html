@@ -79,17 +79,65 @@
     const user = tg.initDataUnsafe && tg.initDataUnsafe.user;
     if (user && user.first_name) document.getElementById("hello").textContent = "Welcome, " + user.first_name;
   }
+  const $ = (id) => document.getElementById(id);
+  const settingsPanel = $("settings-panel");
+  $("open-settings").addEventListener("click", () => settingsPanel.classList.add("open"));
+  $("close-settings").addEventListener("click", () => settingsPanel.classList.remove("open"));
+  const stored = (key, fallback) => {
+    try { const value = localStorage.getItem("gsc-" + key); return value === null ? fallback : value; }
+    catch { return fallback; }
+  };
+  const save = (key, value) => { try { localStorage.setItem("gsc-" + key, value); } catch {} };
+  $("language").value = stored("language", "en");
+  $("sound-setting").checked = stored("sound", "false") === "true";
+  $("vibration-setting").checked = stored("vibration", "true") === "true";
+  $("theme-setting").checked = stored("theme", "false") === "true";
+  document.body.classList.toggle("light", $("theme-setting").checked);
+  if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+    const u = tg.initDataUnsafe.user;
+    $("profile-detail").textContent = [u.first_name, u.last_name, u.username ? "@" + u.username : ""].filter(Boolean).join(" · ");
+  }
+  $("language").addEventListener("change", (e) => {
+    save("language", e.target.value);
+    const ha = e.target.value === "ha";
+    document.querySelector(".hello").textContent = ha ? "Barka da zuwa, Miner" : "Welcome, Miner";
+    document.querySelector(".headline").innerHTML = ha ? "Tafiyar mining ɗinka<br>ta fara a nan." : "Your mining journey<br>starts here.";
+    document.querySelector(".balance-label").textContent = ha ? "MA'AUNIN GSC ƊINKA" : "YOUR GSC BALANCE";
+    document.querySelector(".mine h2").textContent = ha ? "Danna coin na GSC" : "Tap the GSC coin";
+  });
+  $("sound-setting").addEventListener("change", (e) => save("sound", String(e.target.checked)));
+  $("vibration-setting").addEventListener("change", (e) => save("vibration", String(e.target.checked)));
+  $("theme-setting").addEventListener("change", (e) => {
+    save("theme", String(e.target.checked));
+    document.body.classList.toggle("light", e.target.checked);
+  });
+  const helpText = {
+    rules: "A yi amfani da asusu na gaskiya guda ɗaya. Kada a yi amfani da bots ko dabarun ƙirƙirar taps. A halin yanzu mining yana tsaye kuma taps na gwaji ba sa samar da GSC.",
+    privacy: "Kada ka taɓa raba Telegram login code, password, ko bot token. Za a tabbatar da Telegram identity a server kafin a fara lada. Kada ka saka bayanan sirri a cikin public chat.",
+    about: "GSC Tap Earn wani shiri ne na gwaji da ke haɗa Telegram Mini App da Global Scholar Chain. GSC ba ya da garantin farashi ko darajar kuɗi a wannan mataki."
+  };
+  $("rules-button").addEventListener("click", () => $("help-detail").textContent = helpText.rules);
+  $("privacy-button").addEventListener("click", () => $("help-detail").textContent = helpText.privacy);
+  $("about-button").addEventListener("click", () => $("help-detail").textContent = helpText.about);
   let sessionTaps = 0;
-  const coin = document.getElementById("coin");
+  const coin = $("coin");
   coin.addEventListener("click", () => {
     sessionTaps += 1;
-    document.getElementById("taps").textContent = String(sessionTaps);
-    document.getElementById("tap-note").textContent = "Preview tap " + sessionTaps + " recorded on this screen only.";
+    $("taps").textContent = String(sessionTaps);
+    $("tap-note").textContent = "Preview tap " + sessionTaps + " recorded on this screen only.";
     if ($("vibration-setting").checked && navigator.vibrate) navigator.vibrate(18);
     if ($("sound-setting").checked) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) { const ctx = new AudioContext(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.connect(gain); gain.connect(ctx.destination); osc.frequency.value = 660; gain.gain.value = 0.035; osc.start(); osc.stop(ctx.currentTime + 0.06); osc.onended = () => ctx.close(); }
+        if (AudioContext) {
+          const ctx = new AudioContext();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.frequency.value = 660; gain.gain.value = 0.035;
+          osc.start(); osc.stop(ctx.currentTime + 0.06);
+          osc.onended = () => ctx.close();
+        }
       } catch {}
     }
   });
