@@ -1,0 +1,28 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+secrets/
+private/
+credentials/
+*_seed.txt
+*mnemonic*
+*recovery-code*
+
+# Local OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build and test artifacts
+dist/
+build/
+coverage/
+*.log
