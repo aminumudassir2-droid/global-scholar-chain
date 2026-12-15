@@ -8,12 +8,16 @@
 *.pfx
 *.keystore
 *.jks
-secrets/
-private/
-credentials/
+*.asc
+*.gpg
+*.wallet
 *_seed.txt
 *mnemonic*
 *recovery-code*
+/.secrets/
+/.private/
+/.credentials/
+/secrets/
 
 # Local OS/editor files
 .DS_Store
