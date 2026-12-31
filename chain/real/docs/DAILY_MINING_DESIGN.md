@@ -31,3 +31,15 @@ Status: design foundation only. This file does not enable mining, alter genesis,
 - Reserve exhaustion and maximum-supply tests.
 - Export/import and deterministic state tests.
 - Testnet-only rollout before any mainnet proposal.
+
+## Approved funding policy — 2026-12-31
+
+The project owner approved a target Daily Mining allocation of 1,050,000 GSC (5% of the 21,000,000 GSC maximum supply), subject to a strict non-interference rule:
+
+- The existing 10,500,000 GSC validator reserve and its emission schedule are immutable for this feature. Do not subtract from, redirect, or delay validator rewards.
+- The proposed 1,050,000 GSC mining allocation must come only from supply that is demonstrably unallocated and not already committed to another ecosystem purpose.
+- Do not increase MaximumSupply, mint beyond the existing cap, or count the same GSC toward two allocations.
+- Before implementing issuance or genesis changes, audit the complete genesis balances, vesting/community/ecosystem allocations, and all existing emission commitments. If the unallocated balance cannot cover 1,050,000 GSC, stop and report the shortfall; do not take it from validators or silently reduce another allocation.
+- This is a testnet implementation decision only; mainnet requires a separate governance/genesis approval.
+
+No reward amount per user/day is approved by this allocation decision. The daily reward formula and duration must be designed so total claims cannot exceed the 1,050,000 GSC pool.
